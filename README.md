@@ -2,7 +2,8 @@
 
 Coffee equipment commerce platform for Morocco. English, MAD, cash on delivery.
 Development is local. This repository currently contains the backend foundation;
-the storefront, commerce APIs, authentication, and admin interface are pending.
+plus customer authentication and server-enforced administrator access. The storefront,
+commerce APIs, and admin interface are pending.
 
 ## Architecture
 
@@ -12,6 +13,7 @@ the storefront, commerce APIs, authentication, and admin interface are pending.
 - `backend/src/scripts`: read-only connection check.
 - `backend/src/utils`: credential-safe error descriptions.
 - `backend/src/models`: category, product, and user schemas and offline tests.
+- `backend/src/controllers`, `routes`, `services`, `middleware`, `validators`: authentication and access control.
 - `backend/src/app.ts`: HTTP app and database health endpoint.
 - `backend/src/server.ts`: local startup and shutdown.
 
@@ -29,6 +31,9 @@ Run the following commands from `backend`:
    component only (for example, `@` becomes `%40`, and `%` becomes `%25`).
    Atlas database credentials are separate from your Atlas website login.
 4. Allow your current IP address in Atlas Network Access.
+   Run `npm run session:init` to generate a private session secret without printing it.
+   Existing valid secrets are retained. Set `FRONTEND_ORIGIN` and `API_ORIGIN` to
+   your local browser origins (defaults are localhost:5173 and 127.0.0.1:4000).
 5. `npm run check:db` compiles TypeScript, connects, pings, and disconnects.
    It writes no application records and never prints the connection string.
 6. `npm run build` compiles the backend into `dist`.
@@ -57,7 +62,13 @@ still enabled. GitHub push authentication has not yet been verified.
 - Live HTTP health check returned 200 with the database connected; unknown API
   routes returned 404. The temporary verification server was stopped afterward.
 - No storefront or production deployment exists yet.
-- Seven offline model tests pass (`npm test` from `backend`).
+- Nine offline tests pass (`npm test` from `backend`).
+- The Atlas integration suite passes (`npm run test:integration`): registration,
+  login, logout, persisted sessions, CSRF, cookie tampering, rate limits, disabled
+  accounts, and server-enforced admin access. The suite uses only synthetic
+  fixtures in a fresh `cauth_test_<random>` database, removes that database after
+  the test, and never writes fixtures into `caffenext`. It checks database identity
+  and initial emptiness before taking ownership for cleanup.
 
 ## Catalog and model conventions
 
@@ -76,12 +87,15 @@ SKUs are globally unique once their declared index is created.
 
 Categories support parent references. User records store bcrypt hashes, default
 to the customer role, and omit hashes from document JSON/object serialization.
-Authentication, password hashing, API field allowlists, and role authorization
-are not implemented yet. Model defaults do not enforce API authorization.
+Registration/login use bcrypt (bcryptjs implementation, cost 12), strict input
+allowlists, and database-backed sessions. Registration always creates customers;
+role and account-status fields from callers are rejected. Model defaults alone
+do not enforce authorization.
 
 Indexes are declared for unique slugs, SKUs, emails, catalog browsing, and text
-search. Automatic index creation remains disabled: an explicit index migration
-must run before write APIs are enabled. No collections or indexes were created
+search. Automatic index creation remains disabled. Startup and administrator
+creation explicitly ensure the unique email index before user writes. Catalog
+indexes still need an explicit migration before catalog write APIs. No collections or indexes were created
 as part of the offline model tests. A Mongoose unique index declaration alone
 is not a validation check.
 
@@ -90,5 +104,42 @@ validation runs; direct query updates bypass document validation hooks. They
 must also verify referenced categories exist, prevent category ancestry cycles,
 and whitelist writable user fields. Availability will derive from active state
 and stock, rather than a second flag that could drift out of sync.
+
+## Authentication API
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| GET | `/api/auth/csrf` | Establish an anonymous session and obtain its CSRF token. |
+| POST | `/api/auth/register` | Accept only name, email, password; create customer and sign in. |
+| POST | `/api/auth/login` | Accept only email and password; sign in. |
+| POST | `/api/auth/logout` | Destroy the server-side session and clear its cookie. |
+| GET | `/api/auth/me` | Return the current active customer's or administrator's public profile. |
+| GET | `/api/admin/access` | Verify administrator access; not a dashboard or statistics endpoint. |
+
+Send JSON for POST requests with `X-CSRF-Token` from the CSRF endpoint and the
+session cookie. Registration/login rotate the session ID and return a new token.
+Fetch callers must retain cookies. A future Vite frontend will proxy `/api` to
+the backend, keeping browser calls on one origin; unrestricted CORS is not enabled.
+
+Passwords require at least 12 characters and at most 72 UTF-8 bytes, without null
+characters. They are never logged. Login failures share a generic message.
+Session cookies are HttpOnly, SameSite=Lax, and limited to eight hours. MongoDB
+stores sessions with a TTL index. Access checks load the current user from the
+database, so disabling or demoting a user takes effect on their next request.
+API and login/register rate limits currently apply per IP in one local process.
+Before a multi-instance deployment, configure a shared rate-limit store and the
+actual trusted proxy. Production requires HTTPS origins and secure cookies;
+deployment configuration is deferred while development remains local.
+
+## Create your first administrator privately
+
+In VS Code, choose **Terminal > New Terminal**, change into the backend folder,
+and run `npm.cmd run admin:create`. This compiles the code, asks for a name and
+email, and prompts twice for a hidden password. No password is passed through
+shell arguments, written to a file, or printed. Use a separate website password,
+not your Atlas database password. The command creates a new admin directly in
+MongoDB, rejects existing email addresses, and never promotes an existing account.
+It requires a real interactive terminal. No real administrator has been created
+by the automated tests. Login/signup screens are the next frontend work.
 
 See `CHECKLIST.md` for progress.

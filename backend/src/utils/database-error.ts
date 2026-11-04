@@ -1,7 +1,7 @@
 // Never print driver error messages: they may contain connection credentials.
 export function describeDatabaseError(error: unknown): string {
-  const details = error as { name?: string; code?: number | string } | null;
-  if (details?.code === 18 || details?.code === 8000) {
+  const details = error as { name?: string; code?: number | string; message?: string } | null;
+  if (details?.code === 18 || (details?.code === 8000 && /bad auth|authentication failed/i.test(details.message ?? ''))) {
     return 'Authentication failed. Check the database username and URL-encoded password in backend/.env.';
   }
   if (details?.name === 'MongoParseError') {

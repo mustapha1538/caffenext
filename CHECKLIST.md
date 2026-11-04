@@ -22,8 +22,13 @@
 - [x] Define and validate product, category, and user schemas with index declarations.
 - [x] Pass seven offline model validation tests; no fixtures written to Atlas.
 - [ ] Define database models, validation, and indexes.
-- [ ] Create catalog/user indexes in Atlas before enabling write APIs.
-- [ ] Implement authentication and backend-enforced roles.
+- [x] Ensure unique user email index before authentication writes.
+- [ ] Create catalog indexes in Atlas before enabling catalog write APIs.
+- [x] Implement registration, login, logout, persisted sessions, CSRF, validation, and rate limits.
+- [x] Verify backend-enforced customer/admin permissions and disabled-account checks.
+- [x] Pass nine offline tests and the isolated Atlas authentication integration suite.
+- [x] Provide private interactive administrator creation and session-secret setup commands.
+- [ ] Owner creates their real administrator account privately.
 - [ ] Build brand logo and storefront design system.
 - [ ] Build and connect catalog, categories, search, and product details.
 - [ ] Build customer account, cart, wishlist, and orders.
