@@ -19,7 +19,10 @@
 - [x] Verify live health endpoint and unknown-route 404 response.
 
 ## Future increments
+- [x] Define and validate product, category, and user schemas with index declarations.
+- [x] Pass seven offline model validation tests; no fixtures written to Atlas.
 - [ ] Define database models, validation, and indexes.
+- [ ] Create catalog/user indexes in Atlas before enabling write APIs.
 - [ ] Implement authentication and backend-enforced roles.
 - [ ] Build brand logo and storefront design system.
 - [ ] Build and connect catalog, categories, search, and product details.

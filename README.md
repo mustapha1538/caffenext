@@ -11,6 +11,7 @@ the storefront, commerce APIs, authentication, and admin interface are pending.
 - `backend/src/config`: environment validation and database connection.
 - `backend/src/scripts`: read-only connection check.
 - `backend/src/utils`: credential-safe error descriptions.
+- `backend/src/models`: category, product, and user schemas and offline tests.
 - `backend/src/app.ts`: HTTP app and database health endpoint.
 - `backend/src/server.ts`: local startup and shutdown.
 
@@ -56,5 +57,38 @@ still enabled. GitHub push authentication has not yet been verified.
 - Live HTTP health check returned 200 with the database connected; unknown API
   routes returned 404. The temporary verification server was stopped afterward.
 - No storefront or production deployment exists yet.
+- Seven offline model tests pass (`npm test` from `backend`).
+
+## Catalog and model conventions
+
+Accessories are the main catalog focus: barista tools, espresso accessories,
+milk tools, brewing accessories, measuring tools, cups, storage, and cleaning.
+Additional sections cover capsules and pods, beans and ground coffee, machines
+and grinders, and spare parts. These are the agreed organization, not seeded
+categories or inventory. Real products, prices, and images must come from the owner.
+
+Products support category references, specifications, compatibility, weight,
+pack quantity, roast, images, draft/active/archive state, and variants.
+Money uses integer MAD centimes: `12990` means MAD 129.90. Discounts must be
+lower than regular prices. Products with variants use variant stock; parent
+stock must stay zero. Variant codes are unique within their product; product
+SKUs are globally unique once their declared index is created.
+
+Categories support parent references. User records store bcrypt hashes, default
+to the customer role, and omit hashes from document JSON/object serialization.
+Authentication, password hashing, API field allowlists, and role authorization
+are not implemented yet. Model defaults do not enforce API authorization.
+
+Indexes are declared for unique slugs, SKUs, emails, catalog browsing, and text
+search. Automatic index creation remains disabled: an explicit index migration
+must run before write APIs are enabled. No collections or indexes were created
+as part of the offline model tests. A Mongoose unique index declaration alone
+is not a validation check.
+
+Future write services must load documents and call `save()` so cross-field
+validation runs; direct query updates bypass document validation hooks. They
+must also verify referenced categories exist, prevent category ancestry cycles,
+and whitelist writable user fields. Availability will derive from active state
+and stock, rather than a second flag that could drift out of sync.
 
 See `CHECKLIST.md` for progress.
