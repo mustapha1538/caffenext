@@ -62,7 +62,7 @@ still enabled. GitHub push authentication has not yet been verified.
 - Live HTTP health check returned 200 with the database connected; unknown API
   routes returned 404. The temporary verification server was stopped afterward.
 - No storefront or production deployment exists yet.
-- Nine offline tests pass (`npm test` from `backend`).
+- Ten offline tests pass (`npm test` from `backend`), including safe administrator setup diagnostics.
 - The Atlas integration suite passes (`npm run test:integration`): registration,
   login, logout, persisted sessions, CSRF, cookie tampering, rate limits, disabled
   accounts, and server-enforced admin access. The suite uses only synthetic
