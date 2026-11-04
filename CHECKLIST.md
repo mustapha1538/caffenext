@@ -6,7 +6,7 @@
 - [x] Clone the empty GitHub repository and set project commit identity.
 - [x] Create Atlas Free cluster (confirmed by screenshot).
 - [x] Prepare ignored local credentials file and safe example.
-- [ ] Verify successful database authentication and current-IP network access.
+- [x] Verify successful database authentication and network connectivity from this environment.
 - [ ] Verify GitHub write authentication and push changes.
 
 ## Backend foundation
@@ -15,8 +15,8 @@
 - [x] Validate environment settings without printing credentials.
 - [x] Add read-only database check and health endpoint.
 - [x] Pass TypeScript build.
-- [ ] Pass database ping (current blocker: authentication rejected).
-- [ ] Verify live health endpoint.
+- [x] Pass database ping (local username mismatch corrected).
+- [x] Verify live health endpoint and unknown-route 404 response.
 
 ## Future increments
 - [ ] Define database models, validation, and indexes.

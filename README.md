@@ -52,8 +52,9 @@ still enabled. GitHub push authentication has not yet been verified.
 
 - Dependencies installed; npm reported zero known vulnerabilities at installation.
 - TypeScript build passed.
-- Atlas connection attempt returned an authentication failure; successful database
-  access and live HTTP health verification remain pending.
+- Atlas connection and read-only ping passed after correcting the local username.
+- Live HTTP health check returned 200 with the database connected; unknown API
+  routes returned 404. The temporary verification server was stopped afterward.
 - No storefront or production deployment exists yet.
 
 See `CHECKLIST.md` for progress.
