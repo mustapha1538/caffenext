@@ -10,6 +10,11 @@ import { User } from '../models/user.js';
 import { Category } from '../models/category.js';
 import { Product } from '../models/product.js';
 import { describeDatabaseError } from '../utils/database-error.js';
+import { ensureCatalogIndexes } from '../config/catalog-indexes.js';
+import sharp from 'sharp';
+import { unlink, rmdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Explicit integration command only. Synthetic accounts live in a fresh, uniquely
 // named database and never enter the store's caffenext database.
@@ -17,6 +22,9 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
   const databaseName = `cauth_test_${randomBytes(12).toString('hex')}`;
   let server: Server | undefined;
   let createdDatabase = false;
+  const testImageRoot = fileURLToPath(new URL(`../../storage/upload-test-${randomBytes(12).toString('hex')}`, import.meta.url));
+  const createdImages: string[] = [];
+  process.env.UPLOAD_DIR = testImageRoot;
   process.env.SESSION_SECRET = randomBytes(48).toString('hex');
   try {
     try {
@@ -28,6 +36,7 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
     assert.deepEqual(await mongoose.connection.db!.listCollections().toArray(), []);
     createdDatabase = true;
     await User.createIndexes();
+    await ensureCatalogIndexes();
     server = createApp().listen(0, '127.0.0.1');
     await new Promise<void>((resolve, reject) => {
       server!.once('listening', resolve); server!.once('error', reject);
@@ -83,6 +92,7 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
     const customer = { name: 'Synthetic Customer', email: 'fixture@example.com', password: randomBytes(24).toString('hex') };
     assert.equal((await request('/api/auth/me')).status, 401);
     assert.equal((await request('/api/admin/access')).status, 401);
+    assert.equal((await request('/api/admin/products')).status, 401);
     assert.equal((await request('/api/auth/register', 'POST', customer, { 'x-csrf-token': '' })).status, 403);
     assert.equal((await request('/api/auth/register', 'POST', customer, { origin: 'https://untrusted.example' })).status, 403);
     assert.equal((await request('/api/auth/register', 'POST', { ...customer, role: 'admin' })).status, 400);
@@ -103,6 +113,10 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
     assert.equal(await bcrypt.compare(customer.password, storedUser.passwordHash), true);
     assert.equal((await request('/api/auth/me')).payload.user.email, customer.email);
     assert.equal((await request('/api/admin/access')).status, 403);
+    assert.equal((await request('/api/admin/products')).status, 403);
+    assert.equal((await request('/api/admin/categories', 'POST', { name:'Forbidden',slug:'forbidden' })).status,403);
+    const forbiddenUpload = new FormData(); forbiddenUpload.append('images',new Blob(['invalid fixture'],{type:'image/png'}),'fixture.png');
+    assert.equal((await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie,'x-csrf-token':token},body:forbiddenUpload})).status,403);
     assert.equal((await request('/api/auth/register', 'POST', { ...customer, email: 'FIXTURE@EXAMPLE.COM' })).status, 409);
     const incorrect = await request('/api/auth/login', 'POST', { email: customer.email, password: 'incorrect-password-value' });
     const nonexistent = await request('/api/auth/login', 'POST', { email: 'missing@example.com', password: 'incorrect-password-value' });
@@ -142,8 +156,51 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
     assert.equal((await request('/api/auth/login', 'POST', { email: customer.email, password: customer.password })).status, 401);
     storedUser.isActive = true; storedUser.role = 'admin'; await storedUser.save();
     assert.equal((await request('/api/admin/access')).status, 200);
+    assert.equal((await request('/api/admin/products')).status,200);
+    const categoryResponse = await request('/api/admin/categories','POST',{name:'Upload fixture category',slug:'upload-fixture'});
+    assert.equal(categoryResponse.status,201);
+    const imageBuffer = await sharp({ create:{ width:32,height:32,channels:3,background:'#eac568' } }).png().toBuffer();
+    const form = new FormData(); form.append('images', new Blob([new Uint8Array(imageBuffer)],{type:'image/png'}),'fixture.png');
+    const upload = await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie,'x-csrf-token':token},body:form});
+    assert.equal(upload.status,201);
+    const uploaded = await upload.json();
+    const imageUrl = uploaded.images[0].url as string;
+    assert.match(imageUrl,/^\/uploads\/[a-f0-9-]{36}\.webp$/);
+    createdImages.push(imageUrl.slice('/uploads/'.length));
+    const servedImage = await fetch(base+imageUrl);
+    assert.equal(servedImage.status,200);
+    assert.match(servedImage.headers.get('content-type')??'',/image\/webp/);
+    const metadata = await sharp(Buffer.from(await servedImage.arrayBuffer())).metadata();
+    assert.equal(metadata.format,'webp'); assert.equal(metadata.exif,undefined);
+    const invalidImage = new FormData(); invalidImage.append('images',new Blob(['not an image'],{type:'image/png'}),'invalid.png');
+    assert.equal((await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie,'x-csrf-token':token},body:invalidImage})).status,400);
+    const sixPhotos = new FormData();
+    for(let index=0;index<6;index++) sixPhotos.append('images',new Blob([new Uint8Array(imageBuffer)],{type:'image/png'}),`fixture-${index}.png`);
+    const sixResponse=await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie,'x-csrf-token':token},body:sixPhotos});
+    assert.equal(sixResponse.status,201);
+    const sixUploaded=await sixResponse.json(); assert.equal(sixUploaded.images.length,6);
+    createdImages.push(...sixUploaded.images.map((image:{url:string})=>image.url.slice('/uploads/'.length)));
+    const oversized = new FormData();oversized.append('images',new Blob([new Uint8Array(5*1024*1024+1)],{type:'image/png'}),'oversized.png');
+    assert.equal((await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie,'x-csrf-token':token},body:oversized})).status,400);
+    const absentCsrf = new FormData(); absentCsrf.append('images',new Blob([new Uint8Array(imageBuffer)],{type:'image/png'}),'fixture.png');
+    assert.equal((await fetch(base+'/api/admin/uploads',{method:'POST',headers:{cookie},body:absentCsrf})).status,403);
+    const productBody = {name:'Uploaded accessory fixture',slug:'uploaded-accessory-fixture',sku:'UPLOAD-FIXTURE',description:'Synthetic upload integration fixture only',kind:'accessory',category:categoryResponse.payload.category._id,priceCentimes:14990,stockQuantity:4,status:'draft',images:[{url:imageUrl,alt:'Synthetic fixture'}]};
+    const createdProduct = await request('/api/admin/products','POST',productBody);
+    assert.equal(createdProduct.status,201,JSON.stringify(createdProduct.payload));
+    const productId = createdProduct.payload.product._id;
+    assert.equal((await request('/api/catalog/products?q=Uploaded')).payload.total,0);
+    assert.equal((await request('/api/admin/products','POST',productBody)).status,409);
+    const published = await request(`/api/admin/products/${productId}`,'PUT',{...productBody,status:'active',discountPriceCentimes:12990});
+    assert.equal(published.status,200);
+    assert.equal((await request('/api/catalog/products?q=Uploaded')).payload.items[0].displayPriceCentimes,12990);
+    assert.equal((await request(`/api/admin/products/${productId}`,'PUT',{...productBody,status:'active',images:[]})).status,400);
+    assert.equal((await request(`/api/admin/products/${productId}`,'PUT',{...productBody,category:'000000000000000000000000'})).status,400);
+    assert.equal((await request(`/api/admin/products/${productId}/archive`,'POST',{})).status,200);
+    assert.equal((await request('/api/catalog/products?q=Uploaded')).payload.total,0);
+    assert.equal((await request(`/api/admin/products/${productId}`)).payload.product.status,'archived');
     storedUser.role = 'customer'; await storedUser.save();
     assert.equal((await request('/api/admin/access')).status, 403);
+    assert.equal((await request('/api/admin/products','POST',productBody)).status,403);
 
     let limited = false;
     for (let index = 0; index < 16; index++) {
@@ -157,5 +214,7 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
       await mongoose.connection.dropDatabase();
     }
     await mongoose.disconnect();
+    await Promise.all(createdImages.map(name => unlink(join(testImageRoot,name))));
+    await rmdir(testImageRoot).catch(error => { if (error.code !== 'ENOENT') throw error; });
   }
 });

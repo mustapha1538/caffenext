@@ -41,7 +41,7 @@ test('variant inventory cannot conflict with parent stock or duplicate codes', a
 
 test('active listings require a safe image; drafts may have no images', async () => {
   await assert.rejects(new Product({ ...productData(), status: 'active' }).validate());
-  for (const url of ['javascript:alert(1)', 'http://example.com/photo.jpg', 'https://user:secret@example.com/a']) {
+  for (const url of ['javascript:alert(1)', 'http://example.com/photo.jpg', 'https://user:secret@example.com/a', '/uploads/../../.env', 'file:///private.jpg']) {
     await assert.rejects(new Product({ ...productData(), images: [{ url, alt: 'Fixture' }] }).validate());
   }
   await new Product({ ...productData(), status: 'active', images: [{ url: 'https://example.com/photo.jpg', alt: 'Fixture' }] }).validate();

@@ -3,7 +3,8 @@
 Coffee equipment commerce platform for Morocco. English, MAD, cash on delivery.
 Development is local. The project includes the first React storefront, database-backed
 catalog browsing, customer authentication, and server-enforced administrator access.
-Product editing, full administration, product detail pages, cart, and checkout are pending.
+The product manager supports creation, editing, photos, stock, categories and
+reversible archiving. Full administration, product detail pages, cart, and checkout are pending.
 
 ## Open the local website
 
@@ -19,8 +20,7 @@ each of `backend` and `frontend`, then complete backend environment setup below.
 Ports 4000 and 5173 must be available.
 
 Pages in this increment: home, shop/search, login, registration, profile, about,
-and an admin access landing page. The admin page verifies the server permission
-check but is not yet a product-management dashboard. The catalog reads only
+and administrator product management. The catalog reads only
 active products in active categories. Until real inventory is added, it displays
 an explicit empty state. Product detail actions, cart, wishlist, checkout,
 shipping/contact details, newsletter, and legal policies remain future work.
@@ -122,8 +122,8 @@ do not enforce authorization.
 
 Indexes are declared for unique slugs, SKUs, emails, catalog browsing, and text
 search. Automatic index creation remains disabled. Startup and administrator
-creation explicitly ensure the unique email index before user writes. Catalog
-indexes still need an explicit migration before catalog write APIs. No collections or indexes were created
+creation explicitly ensure the unique email index before user writes. Startup
+also ensures category/product indexes before catalog writes. No collections or indexes were created
 as part of the offline model tests. A Mongoose unique index declaration alone
 is not a validation check.
 
@@ -181,3 +181,60 @@ using discounts or the lowest variant price, and inventory totals use variant
 stock when variants exist. Public responses omit storage provider IDs.
 
 See `CHECKLIST.md` for progress.
+
+## Add products and photos
+
+1. Restart the local application after backend changes: Ctrl+C in the running
+   terminal, then `npm.cmd run dev` from the repository root.
+2. Open `http://localhost:5173/login` and sign in with your website administrator
+   email and password (not the Atlas database password).
+3. Choose **Manage products & images**, then **Add product**. Direct URL:
+   `http://localhost:5173/admin/products`.
+4. Fill in the name, type, full description, unique SKU, price in MAD and stock.
+   The URL slug is generated from the name and can be edited.
+5. Select a category, or enter a new category name and click **Create category**.
+   The category is created and selected immediately, independently of product save.
+6. Under **Product photos**, choose up to six JPG, PNG or WebP images from your
+   computer, each at most 5 MB and 20 megapixels. Images are optimized before
+   transfer and independently decoded/re-encoded to WebP on the backend, with
+   metadata removed and a maximum edge of 1600 pixels. The first image is the
+   cover; **Make cover photo** changes its order. Add useful image descriptions.
+7. Choose **Published — visible in shop** and click **Save product**. Draft and
+   archived products remain hidden. A published product needs an image and an
+   active category. Visit the shop to verify the listing.
+
+**Edit** changes an existing product. **Archive** hides it without deleting the
+record or images; reopen Edit and publish to restore it. Optional sale price
+must be lower than the regular price. Compatibility, coffee weight, pack size,
+roast and merchandising flags are supported. Existing variants are preserved,
+but adding/editing variants is not yet part of this form.
+
+Uploaded photos live in `backend/storage/products`; MongoDB holds their URLs.
+That folder is excluded from Git. Back it up along with your Atlas database:
+copying or pushing source code alone does not back up uploaded photos. Removing
+a photo from a listing does not erase its disk file. Unattached uploads are
+retained; automatic cleanup is deferred. Moving the store online will require
+persistent storage or migration to Cloudinary/another image service.
+
+Admin APIs require an active administrator session and CSRF token:
+
+- `GET/POST /api/admin/categories`
+- `GET/POST /api/admin/products`
+- `GET/PUT /api/admin/products/:id`
+- `POST /api/admin/products/:id/archive`
+- `POST /api/admin/uploads` (multipart `images` field only)
+
+Startup creates the declared category/product indexes before accepting writes,
+including unique slugs and SKUs. Update services verify category references and
+local image existence and save Mongoose documents to run cross-field validators.
+Archive is reversible; no permanent-delete API is exposed in this increment.
+
+Verification: ten backend offline tests, two frontend money/slug tests
+(`node --test src/utils/product-form.test.ts` from `frontend`), and the Atlas
+integration suite passed. Integration checks cover customer/admin permissions,
+six-photo upload, oversized/invalid images, CSRF, served WebP images, duplicate
+SKUs, draft visibility, publishing, price updates, category validation and archiving.
+Browser QA used an isolated temporary database to sign in, create a category,
+upload a photo, publish a product and verify its MAD price in the shop. Desktop
+and 390px mobile editor layouts were checked. Test databases and uploaded files
+are cleaned up; the owner's real catalog is not populated with test products.

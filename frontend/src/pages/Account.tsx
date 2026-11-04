@@ -97,16 +97,24 @@ export function Account({ admin = false }: { admin?: boolean }) {
           </h2>
           <p>
             {admin
-              ? "Product and order management will be added in the next development steps. There are no sales statistics to display yet."
+              ? "Add your products, upload photos, and manage prices and stock. Order management will be added with checkout."
               : "Your account is ready. Order history will become available when checkout opens."}
           </p>
           <Link
             className="text-link"
-            to={admin ? "/shop" : user?.role === "admin" ? "/admin" : "/shop"}
+            to={
+              admin
+                ? "/admin/products"
+                : user?.role === "admin"
+                  ? "/admin"
+                  : "/shop"
+            }
           >
-            {!admin && user?.role === "admin"
-              ? "Administrator workspace"
-              : "Explore the collection"}
+            {admin
+              ? "Manage products & images"
+              : user?.role === "admin"
+                ? "Administrator workspace"
+                : "Explore the collection"}
             <ArrowUpRight size={17} />
           </Link>
         </article>

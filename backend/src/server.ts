@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { User } from './models/user.js';
+import { ensureCatalogIndexes } from './config/catalog-indexes.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { getPort } from './config/env.js';
 import { describeDatabaseError } from './utils/database-error.js';
@@ -8,6 +9,7 @@ try {
   const port = getPort();
   await connectDatabase();
   await User.createIndexes();
+  await ensureCatalogIndexes();
   const app = createApp();
   const server = app.listen(port, '127.0.0.1', () => {
     console.log(`CAFFENEXT API listening at http://127.0.0.1:${port}`);

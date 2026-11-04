@@ -7,6 +7,8 @@ import { Auth } from "./pages/Auth";
 import { Account } from "./pages/Account";
 import { About } from "./pages/About";
 import { ProtectedRoute } from "./components/ProtectedRoute";
+import { AdminProducts } from "./pages/AdminProducts";
+import { AdminProductEditor } from "./pages/AdminProductEditor";
 export function App() {
   const location = useLocation();
   useEffect(() => {
@@ -27,6 +29,15 @@ export function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="account" element={<Account key="account" />} />
           <Route path="admin" element={<Account key="admin" admin />} />
+          <Route path="admin/products" element={<AdminProducts />} />
+          <Route
+            path="admin/products/new"
+            element={<AdminProductEditor key="new-product" />}
+          />
+          <Route
+            path="admin/products/:id/edit"
+            element={<AdminProductEditor key="edit-product" />}
+          />
         </Route>
         <Route
           path="*"

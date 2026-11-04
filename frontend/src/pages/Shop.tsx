@@ -72,8 +72,7 @@ export function Shop() {
       </div>
       <CatalogPreview query={query.toString()} paginated />
       <p className="shop-note">
-        Our catalog is being prepared. Ordering and checkout will open in a
-        later step.
+        Ordering and checkout will open in a later step.
       </p>
     </div>
   );

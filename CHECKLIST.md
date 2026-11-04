@@ -23,7 +23,7 @@
 - [x] Pass seven offline model validation tests; no fixtures written to Atlas.
 - [ ] Define database models, validation, and indexes.
 - [x] Ensure unique user email index before authentication writes.
-- [ ] Create catalog indexes in Atlas before enabling catalog write APIs.
+- [x] Ensure catalog indexes at startup before enabling catalog write APIs.
 - [x] Implement registration, login, logout, persisted sessions, CSRF, validation, and rate limits.
 - [x] Verify backend-enforced customer/admin permissions and disabled-account checks.
 - [x] Pass nine offline tests and the isolated Atlas authentication integration suite.
@@ -36,6 +36,12 @@
 - [x] Verify desktop/mobile layouts and browser login error handling.
 - [x] Pass catalog visibility, pricing, search, and pagination integration checks.
 - [x] Provide one command to start frontend and backend together locally.
+- [x] Add administrator product list, creation, editing and reversible archiving.
+- [x] Add category creation and selection in the product editor.
+- [x] Add local multi-image uploads, cover selection and descriptions.
+- [x] Verify uploads, publishing, category references, duplicate SKUs, stock and price validation.
+- [x] Verify the browser upload/publish/shop flow against an isolated test database.
+- [ ] Add variant editing, permanent deletion, and unused-upload cleanup when needed.
 - [x] Build brand wordmark, favicon, and storefront design system.
 - [ ] Build and connect catalog, categories, search, and product details.
 - [ ] Build customer account, cart, wishlist, and orders.

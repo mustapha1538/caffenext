@@ -155,8 +155,7 @@ export function StoreLayout() {
             <Banknote size={27} />
             <h3>Pay when it arrives.</h3>
             <p>
-              Cash on delivery is our selected payment method. Ordering will
-              open with the catalog.
+              Cash on delivery is our selected payment method. Checkout is being prepared.
             </p>
           </div>
         </div>

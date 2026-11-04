@@ -17,18 +17,28 @@ export async function api<T>(
     csrfToken = data.csrfToken;
   }
   let response: Response;
+  const multipart = options.body instanceof FormData;
   try {
     response = await fetch(`/api${path}`, {
       method,
       credentials: "include",
-      signal: options.signal,
+      signal: options.signal ?? AbortSignal.timeout(45000),
       headers:
         method === "GET"
           ? {}
-          : { "Content-Type": "application/json", "X-CSRF-Token": csrfToken! },
+          : multipart
+            ? { "X-CSRF-Token": csrfToken! }
+            : {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrfToken!,
+              },
       ...(options.body === undefined
         ? {}
-        : { body: JSON.stringify(options.body) }),
+        : {
+            body: multipart
+              ? (options.body as FormData)
+              : JSON.stringify(options.body),
+          }),
     });
   } catch (error) {
     if ((error as Error).name === "AbortError") throw error;

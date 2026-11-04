@@ -14,9 +14,10 @@ export const imageUrlField = {
   type: String, trim: true, maxlength: 2048,
   validate: {
     validator: (value: string) => {
+      if (/^\/uploads\/[a-f0-9-]{36}\.webp$/.test(value)) return true;
       try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password; }
       catch { return false; }
     },
-    message: 'Image URL must use HTTPS without credentials.',
+    message: 'Use a local uploaded image or an HTTPS image URL without credentials.',
   },
 } as const;
