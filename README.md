@@ -4,7 +4,8 @@ Coffee equipment commerce platform for Morocco. English, MAD, cash on delivery.
 Development is local. The project includes the first React storefront, database-backed
 catalog browsing, customer authentication, and server-enforced administrator access.
 The product manager supports creation, editing, photos, stock, categories and
-reversible archiving. Full administration, product detail pages, cart, and checkout are pending.
+reversible archiving. Public product details and a persistent browser cart are
+implemented. Full administration and checkout are pending.
 
 ## Open the local website
 
@@ -19,10 +20,10 @@ additional root dependencies. After a fresh clone, run `npm ci` separately in
 each of `backend` and `frontend`, then complete backend environment setup below.
 Ports 4000 and 5173 must be available.
 
-Pages in this increment: home, shop/search, login, registration, profile, about,
-and administrator product management. The catalog reads only
+Pages in this increment: home, shop/search, product details, cart, login,
+registration, profile, about, and administrator product management. The catalog reads only
 active products in active categories. Until real inventory is added, it displays
-an explicit empty state. Product detail actions, cart, wishlist, checkout,
+an explicit empty state. Wishlist, checkout,
 shipping/contact details, newsletter, and legal policies remain future work.
 
 Browser checks covered desktop (1280px), mobile (390px), mobile navigation,
@@ -238,3 +239,50 @@ Browser QA used an isolated temporary database to sign in, create a category,
 upload a photo, publish a product and verify its MAD price in the shop. Desktop
 and 390px mobile editor layouts were checked. Test databases and uploaded files
 are cleaned up; the owner's real catalog is not populated with test products.
+
+## Product details and cart
+
+Product cards link to `/products/:slug`. Details include an image gallery,
+description, compatibility, specifications, current price/discount, stock and
+variant options when present. Related products are active products from the
+same active category, excluding the current product. Drafts, archived products,
+and products in inactive categories return 404 without disclosing their details.
+
+The header cart links to `/cart`. Guests and signed-in customers can add items,
+change quantities, and remove lines. Adding/updating a line checks current stock
+and pricing against the backend before committing that change in the browser.
+The cart is also rechecked on refresh, focus, account changes and explicit retry.
+
+Storage uses `localStorage` key `caffenext.cart.v1`. Only product IDs, variant IDs
+and quantities are stored; names, prices, images and totals come from MongoDB.
+It persists in this browser across refresh and sign-in/out, synchronizes across
+same-origin tabs, and is shared by people using the same browser profile.
+It does not yet synchronize between devices or browser profiles. Corrupt or
+unsupported saved data is safely ignored, and storage/network errors are shown
+without silently discarding valid saved lines.
+
+`POST /api/cart/quote` accepts `{ items: [{ productId, variantId, quantity }] }`
+with CSRF protection. Maximum: 50 lines, 99 units per item; duplicates are merged
+and checked as one quantity. Server-side prices include applicable discounts and
+the selected variant price. Unknown client fields (including prices) are rejected.
+Unavailable/hidden items and invalid variants receive line issues; out-of-stock
+lines are excluded from the available-items subtotal. Oversized amounts are
+rejected rather than overflowing safe integer arithmetic.
+
+`GET /api/catalog/products/:slug` returns public product details and related
+products, without image-provider storage IDs or private administration fields.
+
+A quote does not reserve or decrement inventory and does not create an order.
+The UI explicitly states checkout is being prepared; shipping/tax/coupons are
+not invented or included in the subtotal. Checkout must revalidate stock and
+prices and implement atomic inventory/order operations in the next increment.
+
+Validation: ten backend offline tests, four frontend utility tests (run
+`node --test src/utils/product-form.test.ts src/utils/cart-storage.test.ts` from
+`frontend`), and the isolated Atlas integration suite pass. New checks cover
+details visibility, variants, discounts, merged quantities, stock changes,
+price changes, tampered prices, invalid IDs/quantities, and money overflow.
+Browser QA checked gallery switching, guest add-to-cart, refresh persistence,
+quantity updates, stock caps, unavailable variants, cross-tab synchronization,
+removal/empty state, and 390px mobile layouts. Browser fixtures are isolated
+from the real store and removed afterward.

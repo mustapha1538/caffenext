@@ -15,12 +15,16 @@ import {
   Coffee,
   MapPin,
   Banknote,
+  ShoppingBag,
 } from "lucide-react";
 import { Brand } from "../components/Brand";
 import { categories } from "../data/categories";
 import { useAuth } from "../context/auth";
+import { useCart } from "../context/cart-context";
 export function StoreLayout() {
   const { user } = useAuth();
+  const { lines } = useCart();
+  const cartCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
@@ -73,12 +77,22 @@ export function StoreLayout() {
           </Link>
           <button
             className="menu-toggle icon-button"
+            data-menu-toggle
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
             {menuOpen ? <X /> : <Menu />}
           </button>
+          <Link
+            to="/cart"
+            className="header-cart"
+            aria-label={`Shopping cart, ${cartCount} items`}
+          >
+            <ShoppingBag size={23} />
+            <span className="cart-count">{cartCount}</span>
+            <span className="header-cart-label">Cart</span>
+          </Link>
         </div>
         <div className={`nav-shell ${menuOpen ? "is-open" : ""}`}>
           <nav className="main-nav wrap" aria-label="Main navigation">
@@ -155,7 +169,8 @@ export function StoreLayout() {
             <Banknote size={27} />
             <h3>Pay when it arrives.</h3>
             <p>
-              Cash on delivery is our selected payment method. Checkout is being prepared.
+              Cash on delivery is our selected payment method. Checkout is being
+              prepared.
             </p>
           </div>
         </div>

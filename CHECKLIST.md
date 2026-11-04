@@ -26,7 +26,7 @@
 - [x] Ensure catalog indexes at startup before enabling catalog write APIs.
 - [x] Implement registration, login, logout, persisted sessions, CSRF, validation, and rate limits.
 - [x] Verify backend-enforced customer/admin permissions and disabled-account checks.
-- [x] Pass nine offline tests and the isolated Atlas authentication integration suite.
+- [x] Pass ten backend offline tests and the isolated Atlas integration suite.
 - [x] Provide private interactive administrator creation and session-secret setup commands.
 - [x] Owner creates their real administrator account privately (confirmed by success screenshot).
 - [x] Create React/TypeScript/Vite/Tailwind storefront with routing and icons.
@@ -43,7 +43,14 @@
 - [x] Verify the browser upload/publish/shop flow against an isolated test database.
 - [ ] Add variant editing, permanent deletion, and unused-upload cleanup when needed.
 - [x] Build brand wordmark, favicon, and storefront design system.
-- [ ] Build and connect catalog, categories, search, and product details.
+- [x] Build and connect catalog, category groups, search, and product details.
+- [x] Confirm the owner's first real product is published (photo and MAD price shown).
+- [x] Add product gallery, public specifications, variants, stock and related products.
+- [x] Add browser-persisted cart, quantity controls, removal and server-verified totals.
+- [x] Validate live prices, stock, variant selection, hidden items and cart input.
+- [x] Verify refresh persistence, cross-tab synchronization and mobile cart layout.
+- [x] Pass four frontend utility tests and expanded cart/details integration checks.
+- [ ] Add account-linked cart synchronization between devices if needed.
 - [ ] Build customer account, cart, wishlist, and orders.
 - [ ] Implement stock-safe checkout with cash-on-delivery orders.
 - [ ] Obtain contact, shipping fees, policies, and other missing business details.

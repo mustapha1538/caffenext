@@ -1,3 +1,4 @@
+import { ProductCard } from "./ProductCard";
 import { useEffect, useState } from "react";
 import { PackageOpen, RefreshCw } from "lucide-react";
 import { api } from "../services/api";
@@ -82,28 +83,7 @@ export function CatalogPreview({
       </p>
       <div className="product-grid">
         {data.items.map((product) => (
-          <article className="product-card" key={product.id}>
-            <div className="product-image">
-              <img
-                src={product.images[0]?.url}
-                alt={product.images[0]?.alt ?? product.name}
-                loading="lazy"
-              />
-              {product.availableStock === 0 && (
-                <span className="product-badge">Out of stock</span>
-              )}
-            </div>
-            <small>{product.brand ?? "CAFFENEXT"}</small>
-            <h3>{product.name}</h3>
-            <p>{product.shortDescription}</p>
-            <strong>
-              {product.hasVariants ? "From " : ""}
-              {new Intl.NumberFormat("en-MA", {
-                style: "currency",
-                currency: "MAD",
-              }).format(product.displayPriceCentimes / 100)}
-            </strong>
-          </article>
+          <ProductCard product={product} key={product.id} />
         ))}
       </div>
       {paginated && data.total > data.limit && (

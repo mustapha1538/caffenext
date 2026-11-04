@@ -13,6 +13,7 @@ import { adminProductsRouter } from './routes/admin-products.js';
 import { imageDirectory } from './config/uploads.js';
 import { MulterError } from 'multer';
 import mongoose from 'mongoose';
+import { cartRouter } from './routes/cart.js';
 
 export function createApp() {
   const app = express();
@@ -37,6 +38,7 @@ export function createApp() {
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use('/api', csrfProtection());
   app.use('/api/catalog', catalogRouter);
+  app.use('/api/cart', cartRouter);
   app.use('/api/auth', authRouter());
   app.use('/api/admin', adminProductsRouter);
   app.get('/api/admin/access', requireAuth, requireAdmin, (_req, res) => {
@@ -48,7 +50,7 @@ export function createApp() {
     if (error instanceof HttpError) { res.status(error.status).json({ error: error.message }); return; }
     if (error instanceof MulterError) { res.status(400).json({error:'Upload up to 6 images, at most 5 MB each. Use the images field only.'}); return; }
     if (error instanceof mongoose.Error.ValidationError) { res.status(400).json({error:'Product validation failed. Check prices, stock, image and variant requirements.'}); return; }
-    if (error instanceof ZodError) { res.status(400).json({ error: req.path.startsWith('/api/catalog') ? 'Invalid catalog filters.' : req.path.startsWith('/api/admin') ? 'Check the product fields: name, slug, SKU, category, prices, stock and images.' : 'Invalid input. Check name, email, and password requirements.' }); return; }
+    if (error instanceof ZodError) { res.status(400).json({ error: req.path.startsWith('/api/catalog') ? 'Invalid catalog filters.' : req.path.startsWith('/api/cart') ? 'Invalid cart items or quantities.' : req.path.startsWith('/api/admin') ? 'Check the product fields: name, slug, SKU, category, prices, stock and images.' : 'Invalid input. Check name, email, and password requirements.' }); return; }
     if ((error as { code?: number } | null)?.code === 11000) {
       res.status(409).json({ error: req.path.startsWith('/api/admin') ? 'That SKU or URL slug is already in use. Choose a unique value.' : 'An account with this email already exists.' }); return;
     }

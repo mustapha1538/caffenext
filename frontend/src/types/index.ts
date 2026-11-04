@@ -23,3 +23,28 @@ export interface CatalogResponse {
   page: number;
   limit: number;
 }
+export interface ProductDetails extends Product {
+  description: string;
+  sku: string;
+  priceCentimes: number;
+  discountPriceCentimes: number | null;
+  stockQuantity: number;
+  category: { id: string; name: string; slug: string };
+  compatibility: string[];
+  weightGrams?: number;
+  packQuantity?: number;
+  roast?: string;
+  origin?: string;
+  isDecaf?: boolean;
+  specifications: { name: string; value: string }[];
+  technicalDetails: { name: string; value: string }[];
+  variants: {
+    id: string;
+    code: string;
+    name: string;
+    priceCentimes: number;
+    discountPriceCentimes: number | null;
+    stockQuantity: number;
+    attributes: { name: string; value: string }[];
+  }[];
+}

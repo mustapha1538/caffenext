@@ -9,17 +9,36 @@ import { About } from "./pages/About";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AdminProducts } from "./pages/AdminProducts";
 import { AdminProductEditor } from "./pages/AdminProductEditor";
+import { ProductDetails } from "./pages/ProductDetails";
+import { Cart } from "./pages/Cart";
 export function App() {
   const location = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0 });
-    document.title = `${location.pathname === "/" ? "Make every cup yours." : location.pathname === "/shop" ? "Shop coffee essentials" : location.pathname === "/login" ? "Sign in" : location.pathname === "/register" ? "Create account" : location.pathname === "/admin" ? "Administrator workspace" : location.pathname === "/about" ? "Our story" : "Your account"} — CAFFENEXT`;
+    const titles: Record<string, string> = {
+      "/": "Make every cup yours.",
+      "/shop": "Shop coffee essentials",
+      "/login": "Sign in",
+      "/register": "Create account",
+      "/admin": "Administrator workspace",
+      "/about": "Our story",
+      "/account": "Your account",
+      "/cart": "Shopping cart",
+    };
+    const title = location.pathname.startsWith("/admin/products")
+      ? "Manage products"
+      : location.pathname.startsWith("/products/")
+        ? "Product details"
+        : (titles[location.pathname] ?? "Page not found");
+    document.title = `${title} — CAFFENEXT`;
   }, [location.pathname, location.search]);
   return (
     <Routes>
       <Route element={<StoreLayout />}>
         <Route index element={<Home />} />
         <Route path="shop" element={<Shop />} />
+        <Route path="products/:slug" element={<ProductDetails />} />
+        <Route path="cart" element={<Cart />} />
         <Route path="login" element={<Auth key="login" mode="login" />} />
         <Route
           path="register"
