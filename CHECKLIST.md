@@ -28,8 +28,15 @@
 - [x] Verify backend-enforced customer/admin permissions and disabled-account checks.
 - [x] Pass nine offline tests and the isolated Atlas authentication integration suite.
 - [x] Provide private interactive administrator creation and session-secret setup commands.
-- [ ] Owner creates their real administrator account privately.
-- [ ] Build brand logo and storefront design system.
+- [x] Owner creates their real administrator account privately (confirmed by success screenshot).
+- [x] Create React/TypeScript/Vite/Tailwind storefront with routing and icons.
+- [x] Build responsive homepage, wordmark, category navigation, shop, and about page.
+- [x] Connect login, registration, profile, logout, and admin access landing page.
+- [x] Connect catalog browsing, literal search, group filters, price sorting, and pagination to MongoDB.
+- [x] Verify desktop/mobile layouts and browser login error handling.
+- [x] Pass catalog visibility, pricing, search, and pagination integration checks.
+- [x] Provide one command to start frontend and backend together locally.
+- [x] Build brand wordmark, favicon, and storefront design system.
 - [ ] Build and connect catalog, categories, search, and product details.
 - [ ] Build customer account, cart, wishlist, and orders.
 - [ ] Implement stock-safe checkout with cash-on-delivery orders.

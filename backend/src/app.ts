@@ -8,6 +8,7 @@ import { requireAuth, requireAdmin } from './middleware/auth.js';
 import { HttpError } from './utils/http-error.js';
 import { ZodError } from 'zod';
 import { rateLimit } from 'express-rate-limit';
+import { catalogRouter } from './routes/catalog.js';
 
 export function createApp() {
   const app = express();
@@ -30,15 +31,16 @@ export function createApp() {
   app.use('/api', sessionMiddleware());
   app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.use('/api', csrfProtection());
+  app.use('/api/catalog', catalogRouter);
   app.use('/api/auth', authRouter());
   app.get('/api/admin/access', requireAuth, requireAdmin, (_req, res) => {
     res.json({ access: 'granted', user: res.locals.user });
   });
 
   app.use((_req, res) => { res.status(404).json({ error: 'Route not found' }); });
-  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  app.use((error: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     if (error instanceof HttpError) { res.status(error.status).json({ error: error.message }); return; }
-    if (error instanceof ZodError) { res.status(400).json({ error: 'Invalid input. Check name, email, and password requirements.' }); return; }
+    if (error instanceof ZodError) { res.status(400).json({ error: req.path.startsWith('/api/catalog') ? 'Invalid catalog filters.' : 'Invalid input. Check name, email, and password requirements.' }); return; }
     if ((error as { code?: number } | null)?.code === 11000) {
       res.status(409).json({ error: 'An account with this email already exists.' }); return;
     }

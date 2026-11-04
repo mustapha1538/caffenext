@@ -1,13 +1,40 @@
 # CAFFENEXT
 
 Coffee equipment commerce platform for Morocco. English, MAD, cash on delivery.
-Development is local. This repository currently contains the backend foundation;
-plus customer authentication and server-enforced administrator access. The storefront,
-commerce APIs, and admin interface are pending.
+Development is local. The project includes the first React storefront, database-backed
+catalog browsing, customer authentication, and server-enforced administrator access.
+Product editing, full administration, product detail pages, cart, and checkout are pending.
+
+## Open the local website
+
+With dependencies installed in both `backend` and `frontend`, open a terminal at
+the repository root and run `npm.cmd run dev`. This builds the backend, starts
+the API and Vite together, and serves the store at `http://localhost:5173`.
+Keep that terminal open. Press Ctrl+C to stop both processes. If your terminal
+is currently in `backend`, run `cd ..` first to reach the repository root.
+
+The launcher uses the installed Node executable directly and does not require
+additional root dependencies. After a fresh clone, run `npm ci` separately in
+each of `backend` and `frontend`, then complete backend environment setup below.
+Ports 4000 and 5173 must be available.
+
+Pages in this increment: home, shop/search, login, registration, profile, about,
+and an admin access landing page. The admin page verifies the server permission
+check but is not yet a product-management dashboard. The catalog reads only
+active products in active categories. Until real inventory is added, it displays
+an explicit empty state. Product detail actions, cart, wishlist, checkout,
+shipping/contact details, newsletter, and legal policies remain future work.
+
+Browser checks covered desktop (1280px), mobile (390px), mobile navigation,
+category links, search, sorting, protected-route redirect, and real invalid-login
+feedback. No horizontal overflow was observed on mobile. The browser was not
+given the owner's password; successful authentication is covered by the Atlas
+integration suite, and the owner can sign in with their administrator account.
+See `DESIGN.md` for the generated hero image prompt and design assets.
 
 ## Architecture
 
-- Planned frontend: React, TypeScript, Vite, Tailwind, React Router, Lucide.
+- Frontend: React, TypeScript, Vite, Tailwind, React Router, Lucide.
 - Backend: Express, TypeScript, Mongoose, MongoDB Atlas.
 - `backend/src/config`: environment validation and database connection.
 - `backend/src/scripts`: read-only connection check.
@@ -61,11 +88,12 @@ still enabled. GitHub push authentication has not yet been verified.
 - Atlas connection and read-only ping passed after correcting the local username.
 - Live HTTP health check returned 200 with the database connected; unknown API
   routes returned 404. The temporary verification server was stopped afterward.
-- No storefront or production deployment exists yet.
+- Frontend and backend production builds pass. No production deployment exists yet.
 - Ten offline tests pass (`npm test` from `backend`), including safe administrator setup diagnostics.
 - The Atlas integration suite passes (`npm run test:integration`): registration,
   login, logout, persisted sessions, CSRF, cookie tampering, rate limits, disabled
-  accounts, and server-enforced admin access. The suite uses only synthetic
+  accounts, server-enforced admin access, catalog visibility, group filters,
+  literal search, variant/discount pricing, and pagination. The suite uses only synthetic
   fixtures in a fresh `cauth_test_<random>` database, removes that database after
   the test, and never writes fixtures into `caffenext`. It checks database identity
   and initial emptiness before taking ownership for cleanup.
@@ -139,7 +167,17 @@ email, and prompts twice for a hidden password. No password is passed through
 shell arguments, written to a file, or printed. Use a separate website password,
 not your Atlas database password. The command creates a new admin directly in
 MongoDB, rejects existing email addresses, and never promotes an existing account.
-It requires a real interactive terminal. No real administrator has been created
-by the automated tests. Login/signup screens are the next frontend work.
+It requires a real interactive terminal. The owner has created their real
+administrator account using this command. Automated tests create accounts only
+in their temporary database. Use the store's Sign in page to access your account.
+
+## Catalog API
+
+`GET /api/catalog/products` reads the real database. Supported filters are `q`
+(literal search, max 100 characters), `group` (accessories/capsules/coffee/machines/care),
+`sort` (newest/price-asc/price-desc), `page` (1–1000), `limit` (1–24), and optional
+`featured=true`. Invalid or unknown query fields return 400. Prices are sorted
+using discounts or the lowest variant price, and inventory totals use variant
+stock when variants exist. Public responses omit storage provider IDs.
 
 See `CHECKLIST.md` for progress.

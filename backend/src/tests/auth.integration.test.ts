@@ -7,6 +7,8 @@ import bcrypt from 'bcryptjs';
 import { createApp } from '../app.js';
 import { getMongoUri } from '../config/env.js';
 import { User } from '../models/user.js';
+import { Category } from '../models/category.js';
+import { Product } from '../models/product.js';
 import { describeDatabaseError } from '../utils/database-error.js';
 
 // Explicit integration command only. Synthetic accounts live in a fresh, uniquely
@@ -48,6 +50,30 @@ test('Mongo-backed authentication, session lifecycle, CSRF, and admin authorizat
       const payload = response.status === 204 ? null : await response.json();
       return { status: response.status, payload, setCookie };
     };
+    const category = await Category.create({ name: 'Fixture tools', slug: 'fixture-tools' });
+    const hiddenCategory = await Category.create({ name: 'Hidden fixture', slug: 'hidden-fixture', isActive: false });
+    const fixture = { description: 'Synthetic catalog test only', kind: 'accessory', category: category._id,
+      status: 'active', images: [{ url: 'https://example.com/fixture.jpg', alt: 'Synthetic test image' }] };
+    await Promise.all([
+      { ...fixture, name: 'Fixture [58] tamper', slug: 'fixture-tamper', sku: 'FIXTURE-1', priceCentimes: 10000, discountPriceCentimes: 8000, stockQuantity: 2 },
+      { ...fixture, name: 'Fixture pitcher', slug: 'fixture-pitcher', sku: 'FIXTURE-2', priceCentimes: 12000, stockQuantity: 0,
+        variants: [{ code: 'SMALL', name: 'Small', priceCentimes: 5000, stockQuantity: 3 }] },
+      { ...fixture, name: 'Draft fixture', slug: 'fixture-draft', sku: 'FIXTURE-3', priceCentimes: 500, status: 'draft' },
+      { ...fixture, name: 'Hidden fixture', slug: 'fixture-hidden', sku: 'FIXTURE-4', priceCentimes: 100, category: hiddenCategory._id },
+      { ...fixture, name: 'Capsule fixture', slug: 'fixture-capsules', sku: 'FIXTURE-5', kind: 'capsule', priceCentimes: 3000 },
+    ].map(record => new Product(record).save()));
+    const catalog = await request('/api/catalog/products?group=accessories&sort=price-asc');
+    assert.equal(catalog.status, 200);
+    assert.equal(catalog.payload.total, 2);
+    assert.deepEqual(catalog.payload.items.map((item: { displayPriceCentimes: number }) => item.displayPriceCentimes), [5000, 8000]);
+    assert.equal(catalog.payload.items[0].availableStock, 3);
+    assert.equal(catalog.payload.items[0].hasVariants, true);
+    assert.equal((await request('/api/catalog/products?group=capsules')).payload.total, 1);
+    assert.equal((await request('/api/catalog/products?q=%5B58%5D')).payload.total, 1);
+    assert.equal((await request('/api/catalog/products?q=.*')).payload.total, 0);
+    assert.equal((await request('/api/catalog/products?limit=1&page=2&group=accessories&sort=price-asc')).payload.items[0].displayPriceCentimes, 8000);
+    assert.equal((await request('/api/catalog/products?page=-1')).status, 400);
+    assert.equal((await request('/api/catalog/products?group=unknown')).status, 400);
     const csrf = await request('/api/auth/csrf');
     assert.equal(csrf.status, 200);
     token = csrf.payload.csrfToken;
