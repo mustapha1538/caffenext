@@ -3,9 +3,9 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowRight,
   ShoppingBag,
+  Zap,
   Check,
   Package,
-  ChevronRight,
   RefreshCw,
 } from "lucide-react";
 import { api, ApiError } from "../services/api";
@@ -13,10 +13,14 @@ import { useCart } from "../context/cart-context";
 import { formatMad } from "../utils/money";
 import { lineKey } from "../utils/cart-storage";
 import { ProductCard } from "../components/ProductCard";
+import { useBuyNow } from "../hooks/useBuyNow";
 import type { ProductDetails as ProductData, Product } from "../types";
+import { Breadcrumbs } from "../components/Breadcrumbs";
+import { categories, groupOfKind } from "../data/categories";
 export function ProductDetails() {
   const { slug } = useParams();
   const cart = useCart();
+  const { buyNow, buying, error: buyError } = useBuyNow();
   const [data, setData] = useState<{
     product: ProductData;
     related: Product[];
@@ -50,7 +54,7 @@ export function ProductDetails() {
             result.product.variants[0]?.id ??
             null,
         );
-        document.title = `${result.product.name} — CAFFENEXT`;
+        document.title = `${result.product.name} — MACHINEXT`;
       })
       .catch((error) => {
         if (error.name !== "AbortError") {
@@ -66,8 +70,8 @@ export function ProductDetails() {
         <Package size={34} />
         <h1>
           {notFound
-            ? "This product is unavailable."
-            : "We couldn’t load this product."}
+            ? "Ce produit n’est pas disponible."
+            : "Impossible d’afficher ce produit."}
         </h1>
         <p>{error}</p>
         {!notFound && (
@@ -76,11 +80,11 @@ export function ProductDetails() {
             onClick={() => setReload((value) => value + 1)}
           >
             <RefreshCw size={16} />
-            Try again
+            Réessayer
           </button>
         )}
-        <Link className="button button-brown" to="/shop">
-          Back to the shop
+        <Link className="button button-brown" to="/">
+          Retour à l’accueil
         </Link>
       </section>
     );
@@ -88,7 +92,7 @@ export function ProductDetails() {
     return (
       <div className="page-status" role="status">
         <span className="spinner" />
-        Loading your next essential…
+        Chargement du produit…
       </div>
     );
   const { product, related } = data;
@@ -105,15 +109,15 @@ export function ProductDetails() {
   const maxAdd = Math.max(0, Math.min(99 - inCart, stock - inCart));
   const specifications = [
     ...(product.weightGrams
-      ? [{ name: "Weight", value: `${product.weightGrams} g` }]
+      ? [{ name: "Poids", value: `${product.weightGrams} g` }]
       : []),
     ...(product.packQuantity
-      ? [{ name: "Pack quantity", value: String(product.packQuantity) }]
+      ? [{ name: "Unités par paquet", value: String(product.packQuantity) }]
       : []),
     ...(product.roast
-      ? [{ name: "Roast", value: product.roast.replace("-", " ") }]
+      ? [{ name: "Torréfaction", value: product.roast.replace("-", " ") }]
       : []),
-    ...(product.origin ? [{ name: "Origin", value: product.origin }] : []),
+    ...(product.origin ? [{ name: "Origine", value: product.origin }] : []),
     ...product.specifications,
     ...product.technicalDetails,
     ...(variant?.attributes ?? []),
@@ -130,17 +134,22 @@ export function ProductDetails() {
       setActionError((error as Error).message);
     }
   }
+  const productGroup = categories.find(
+    (category) => category.key === groupOfKind[product.kind],
+  );
   return (
     <div className="wrap product-page">
-      <div className="breadcrumbs">
-        <Link to="/">Home</Link>
-        <ChevronRight size={12} />
-        <Link to="/shop">Shop</Link>
-        <ChevronRight size={12} />
-        <span>{product.name}</span>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Accueil", to: "/" },
+          ...(productGroup
+            ? [{ label: productGroup.short, to: `/shop?group=${productGroup.key}` }]
+            : []),
+          { label: product.name },
+        ]}
+      />
       <div className="product-detail-grid">
-        <section className="product-gallery" aria-label="Product images">
+        <section className="product-gallery" aria-label="Photos du produit">
           <div className="detail-main-image">
             {product.images[photo] && (
               <img
@@ -156,13 +165,13 @@ export function ProductDetails() {
                 <button
                   key={image.url}
                   className={photo === index ? "is-selected" : ""}
-                  aria-label={`View photo ${index + 1}`}
+                  aria-label={`Voir la photo ${index + 1}`}
                   aria-pressed={photo === index}
                   onClick={() => setPhoto(index)}
                 >
                   <img
                     src={image.url}
-                    alt={image.alt || `${product.name} photo ${index + 1}`}
+                    alt={image.alt || `${product.name}, photo ${index + 1}`}
                   />
                 </button>
               ))}
@@ -181,16 +190,11 @@ export function ProductDetails() {
               <del>{formatMad(regularPrice)}</del>
             )}
           </div>
-          <p className={`stock-label ${stock > 0 ? "in-stock" : "no-stock"}`}>
-            <span />
-            {stock > 0
-              ? `In stock · ${stock} available`
-              : "Currently out of stock"}
-          </p>
-          <form onSubmit={add}>
+          {!stock && <p className="detail-out">Actuellement épuisé</p>}
+          <form onSubmit={add} className="detail-buy-box">
             {product.variants.length > 0 && (
               <label className="variant-select-label">
-                Choose your option
+                Choisissez une option
                 <select
                   value={variantId ?? ""}
                   onChange={(event) => {
@@ -203,84 +207,119 @@ export function ProductDetails() {
                   {product.variants.map((variant) => (
                     <option key={variant.id} value={variant.id}>
                       {variant.name}
-                      {variant.stockQuantity === 0 ? " — out of stock" : ""}
+                      {variant.stockQuantity === 0 ? " — épuisé" : ""}
                     </option>
                   ))}
                 </select>
               </label>
             )}
-            <div className="detail-add-row">
-              <label>
-                Quantity
-                <input
-                  type="number"
-                  min={1}
-                  max={maxAdd || 1}
-                  step={1}
-                  value={quantity}
-                  onChange={(event) => setQuantity(event.target.value)}
-                  required
-                  disabled={!maxAdd || cart.busy}
-                />
-              </label>
+            {stock > 0 && (
+              <div className="detail-qty-row">
+                <span>Quantité</span>
+                <div className="quantity-stepper detail-stepper">
+                  <button
+                    type="button"
+                    aria-label="Diminuer la quantité"
+                    onClick={() =>
+                      setQuantity(String(Math.max(1, Number(quantity) - 1)))
+                    }
+                    disabled={Number(quantity) <= 1}
+                  >
+                    −
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, Math.min(99, stock))}
+                    step={1}
+                    value={quantity}
+                    onChange={(event) => setQuantity(event.target.value)}
+                    aria-label="Quantité"
+                    required
+                  />
+                  <button
+                    type="button"
+                    aria-label="Augmenter la quantité"
+                    onClick={() =>
+                      setQuantity(
+                        String(
+                          Math.min(Math.min(99, stock), Number(quantity) + 1),
+                        ),
+                      )
+                    }
+                    disabled={Number(quantity) >= Math.min(99, stock)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
+            {stock > 0 && (
+              <div className="detail-total">
+                <span>Total</span>
+                <strong>
+                  {formatMad(
+                    (salePrice ?? regularPrice) *
+                      Math.max(1, Math.floor(Number(quantity) || 1)),
+                  )}
+                </strong>
+              </div>
+            )}
+            <button
+              className="button button-brown detail-add-button"
+              type="submit"
+              disabled={!maxAdd || cart.busy || buying}
+            >
+              <ShoppingBag size={18} />
+              {!stock
+                ? "Épuisé"
+                : !maxAdd
+                  ? "Déjà dans votre panier"
+                  : "Ajouter au panier"}
+            </button>
+            {stock > 0 && (
               <button
-                className="button button-brown"
-                type="submit"
-                disabled={!maxAdd || cart.busy}
+                type="button"
+                className="button button-yellow buy-now-button detail-buy-button"
+                onClick={() =>
+                  void buyNow(
+                    product.id,
+                    variantId,
+                    Math.max(1, Math.floor(Number(quantity) || 1)),
+                  )
+                }
+                disabled={cart.busy || buying}
               >
-                <ShoppingBag size={18} />
-                {cart.busy
-                  ? "Checking availability…"
-                  : !stock
-                    ? "Out of stock"
-                    : !maxAdd
-                      ? "Already in your cart"
-                      : "Add to cart"}
+                <Zap size={18} />
+                {buying ? "Un instant…" : "Acheter maintenant"}
               </button>
-            </div>
+            )}
           </form>
-          {inCart > 0 && (
-            <p className="cart-existing-note">
-              {inCart} already in your cart.{" "}
-              <Link to="/cart">
-                View cart
-                <ArrowRight size={13} />
-              </Link>
-            </p>
-          )}
-          {actionError && (
+          {(actionError || buyError) && (
             <p className="form-error" role="alert">
-              {actionError}
+              {actionError || buyError}
             </p>
           )}
           {added && (
             <div className="form-success" role="status">
               <Check size={16} />
-              Added to your cart.{" "}
+              Ajouté à votre panier.{" "}
               <Link to="/cart">
-                View cart
+                Voir le panier
                 <ArrowRight size={14} />
               </Link>
             </div>
           )}
-          <div className="product-meta">
-            <span>SKU: {product.sku}</span>
-            <span>Category: {product.category.name}</span>
-          </div>
-          <p className="detail-cart-note">
-            Your cart is saved in this browser. Adding an item does not reserve
-            stock. Checkout is being prepared.
-          </p>
         </section>
       </div>
       <section className="product-information">
         <div>
-          <span className="eyebrow">GET TO KNOW YOUR NEXT ESSENTIAL</span>
-          <h2>The details.</h2>
+          <span className="eyebrow">EN DÉTAIL</span>
+          <h2>Description.</h2>
           <p className="product-long-description">{product.description}</p>
           {product.compatibility.length > 0 && (
             <div className="compatibility">
-              <h3>Compatibility</h3>
+              <h3>Compatibilité</h3>
               <div>
                 {product.compatibility.map((value) => (
                   <span key={value}>{value}</span>
@@ -291,7 +330,7 @@ export function ProductDetails() {
         </div>
         {specifications.length > 0 && (
           <div className="specifications">
-            <h2>Specifications</h2>
+            <h2>Caractéristiques</h2>
             <dl>
               {specifications.map((spec, index) => (
                 <div key={`${spec.name}-${index}`}>
@@ -307,13 +346,9 @@ export function ProductDetails() {
         <section className="section related-products">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">COMPLETE YOUR RITUAL</span>
-              <h2>You might also like.</h2>
+              <span className="eyebrow">À DÉCOUVRIR AUSSI</span>
+              <h2>Vous aimerez aussi.</h2>
             </div>
-            <Link className="text-link" to="/shop">
-              Explore the shop
-              <ArrowRight size={16} />
-            </Link>
           </div>
           <div className="product-grid">
             {related.map((product) => (

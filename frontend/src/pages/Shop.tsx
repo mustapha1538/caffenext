@@ -1,16 +1,22 @@
-import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, SlidersHorizontal } from "lucide-react";
-import { categories } from "../data/categories";
+import { useState } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { SlidersHorizontal } from "lucide-react";
+import { categories, firstCategoryKey } from "../data/categories";
 import { CatalogPreview } from "../components/CatalogPreview";
+import "../shop.css";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 export function Shop() {
   const [params, setParams] = useSearchParams();
+  const [total, setTotal] = useState<number | null>(null);
   const active = categories.find(
     (category) => category.key === params.get("group"),
   );
+  // There is no "all products" page: open the first rayon unless the customer searched.
+  const redirect = !active && !params.get("q");
   const query = new URLSearchParams();
   if (active) query.set("group", active.key);
   if (params.get("q")) query.set("q", params.get("q")!.slice(0, 100));
-  const sort = ["newest", "price-asc", "price-desc"].includes(
+  const sort = ["newest", "name-asc", "price-asc", "price-desc"].includes(
     params.get("sort") ?? "",
   )
     ? params.get("sort")!
@@ -18,43 +24,25 @@ export function Shop() {
   query.set("sort", sort);
   const page = Math.max(1, Math.min(1000, Number(params.get("page")) || 1));
   query.set("page", String(Math.floor(page)));
+  if (redirect)
+    return <Navigate to={`/shop?group=${firstCategoryKey}`} replace />;
   return (
     <div className="wrap shop-page">
-      <div className="breadcrumbs">
-        <Link to="/">Home</Link>
-        <ArrowRight size={12} />
-        <span>Shop {active ? `/ ${active.short}` : ""}</span>
-      </div>
-      <div className="shop-title">
-        <span className="eyebrow">FIND YOUR NEXT ESSENTIAL</span>
-        <h1>
-          {params.get("q")
-            ? `Results for “${params.get("q")!.slice(0, 100)}”`
-            : (active?.name ?? "Your coffee ritual starts here.")}
-        </h1>
-        <p>
-          {active?.detail ??
-            "Accessories, favourite flavours and the tools to make every cup yours."}
-        </p>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Accueil", to: "/" },
+          { label: active ? active.short : "Recherche" },
+        ]}
+      />
+      <h1 className="shop-title">
+        {params.get("q")
+          ? `Résultats pour « ${params.get("q")!.slice(0, 100)} »`
+          : (active?.name ?? "")}
+      </h1>
       <div className="shop-toolbar">
-        <div className="filter-tabs">
-          <Link className={!active ? "active" : ""} to="/shop">
-            All essentials
-          </Link>
-          {categories.map((category) => (
-            <Link
-              className={active?.key === category.key ? "active" : ""}
-              to={`/shop?group=${category.key}`}
-              key={category.key}
-            >
-              {category.short}
-            </Link>
-          ))}
-        </div>
         <label className="sort-label">
           <SlidersHorizontal size={16} />
-          <span className="sr-only">Sort products</span>
+          <span className="sr-only">Trier les produits</span>
           <select
             value={sort}
             onChange={(event) => {
@@ -64,16 +52,24 @@ export function Shop() {
               setParams(next);
             }}
           >
-            <option value="newest">Newest arrivals</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
+            <option value="newest">Par défaut</option>
+            <option value="name-asc">De A à Z</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
           </select>
         </label>
+        {total !== null && (
+          <span className="shop-count">
+            {total} {total === 1 ? "produit" : "produits"}
+          </span>
+        )}
       </div>
-      <CatalogPreview query={query.toString()} paginated />
-      <p className="shop-note">
-        Ordering and checkout will open in a later step.
-      </p>
+      <CatalogPreview
+        query={query.toString()}
+        paginated
+        fill={!params.get("q")}
+        onTotal={setTotal}
+      />
     </div>
   );
 }

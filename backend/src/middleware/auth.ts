@@ -6,15 +6,16 @@ import { HttpError } from '../utils/http-error.js';
 
 export const requireAuth: RequestHandler = async (req, res, next) => {
   const id = req.session.userId;
-  if (!id || !Types.ObjectId.isValid(id)) throw new HttpError(401, 'Please sign in.');
+  if (!id || !Types.ObjectId.isValid(id)) throw new HttpError(401, 'Veuillez vous connecter.');
   // Consult the database on every protected request; disabled accounts and role changes take effect immediately.
   const user = await User.findById(id);
-  if (!user || !user.isActive) throw new HttpError(401, 'Please sign in.');
+  // Signing in is reserved for administrators; an older customer session counts as signed out.
+  if (!user || !user.isActive || user.role !== 'admin') throw new HttpError(401, 'Veuillez vous connecter.');
   res.locals.user = publicUser(user);
   next();
 };
 
 export const requireAdmin: RequestHandler = (_req, res, next) => {
-  if (res.locals.user?.role !== 'admin') throw new HttpError(403, 'Administrator access required.');
+  if (res.locals.user?.role !== 'admin') throw new HttpError(403, 'Accès réservé aux administrateurs.');
   next();
 };

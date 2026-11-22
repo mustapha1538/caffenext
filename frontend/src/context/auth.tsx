@@ -13,7 +13,6 @@ interface AuthContextValue {
   error: string;
   refresh: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<User>;
-  register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
 }
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -46,22 +45,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setError("");
     return user;
   }
-  async function register(name: string, email: string, password: string) {
-    const { user } = await api<{ user: User }>("/auth/register", {
-      method: "POST",
-      body: { name, email, password },
-    });
-    setUser(user);
-    setError("");
-    return user;
-  }
   async function logout() {
     await api("/auth/logout", { method: "POST", body: {} });
     setUser(null);
   }
   return (
     <AuthContext.Provider
-      value={{ user, loading, error, refresh, signIn, register, logout }}
+      value={{ user, loading, error, refresh, signIn, logout }}
     >
       {children}
     </AuthContext.Provider>

@@ -1,4 +1,4 @@
-# CAFFENEXT design assets
+# MACHINEXT design assets
 
 The first storefront uses espresso brown, honey yellow, warm ivory, editorial
 serif headlines, and simple sans-serif navigation. Accessories lead the home
@@ -23,7 +23,7 @@ actual product listing. No third-party brand logos or paid campaign claims.
 
 Prompt:
 
-> Use case: photorealistic-natural. Asset type: website hero photograph for CAFFENEXT coffee accessories store. Premium editorial still life on warm dark walnut coffee bar: polished stainless steel milk pitcher, walnut handled espresso portafilter and tamper, precise small black coffee scale, ivory ceramic espresso cup with rich crema, folded natural linen cloth and a few coffee beans. Close tactile cinematic natural morning sidelight, warm espresso brown, honey amber, ivory palette. Wide landscape composition, objects grouped on right two thirds, dark quiet left area, high-end magazine photography, realistic beautiful material details, no text, no logo, no watermark. Not a catalog listing, lifestyle image only.
+> Use case: photorealistic-natural. Asset type: website hero photograph for MACHINEXT coffee accessories store. Premium editorial still life on warm dark walnut coffee bar: polished stainless steel milk pitcher, walnut handled espresso portafilter and tamper, precise small black coffee scale, ivory ceramic espresso cup with rich crema, folded natural linen cloth and a few coffee beans. Close tactile cinematic natural morning sidelight, warm espresso brown, honey amber, ivory palette. Wide landscape composition, objects grouped on right two thirds, dark quiet left area, high-end magazine photography, realistic beautiful material details, no text, no logo, no watermark. Not a catalog listing, lifestyle image only.
 
 Business contact details, shipping fees, legal policies, and actual product
 photography remain to be supplied or approved by the owner. No invented reviews,

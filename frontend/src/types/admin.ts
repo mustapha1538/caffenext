@@ -9,6 +9,7 @@ export interface AdminImage {
   alt: string;
 }
 export interface AdminProduct {
+  __v: number;
   _id: string;
   name: string;
   slug: string;

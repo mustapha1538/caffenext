@@ -1,0 +1,217 @@
+/* One product card style for the whole site: equal rectangles on a light tinted surface. */
+.product-grid {
+  align-items: stretch;
+}
+.pcard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  padding: 12px 12px 14px;
+  border-radius: 16px;
+  background: #f4ecdf;
+  border: 1px solid #ebdfcb;
+  text-align: center;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.pcard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px -22px rgba(54, 37, 29, 0.55);
+}
+.pcard-image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  background: #fffdf8;
+  overflow: hidden;
+}
+.pcard-image img {
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  transition: transform 0.3s;
+}
+.pcard:hover .pcard-image img {
+  transform: scale(1.04);
+}
+.pcard-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #36251d;
+  color: #fff8ec;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.pcard-title {
+  margin: 14px 4px 6px;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 16.5px !important;
+  font-weight: 700;
+  line-height: 1.35;
+  /* Always two lines tall, so every card lines up. */
+  min-height: calc(1.35em * 2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pcard-title a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pcard-price {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 20px !important;
+  font-weight: 800;
+  color: #8a5f1a;
+}
+.pcard-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.pcard-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.pcard-button:disabled {
+  opacity: 0.6;
+}
+.pcard-add {
+  border: 1.5px solid #36251d;
+  background: transparent;
+  color: #36251d;
+}
+.pcard-add:hover:not(:disabled) {
+  background: #36251d;
+  color: #fff8ec;
+}
+.pcard-buy {
+  border: 0;
+  background: #efbd4b;
+  color: #2b1d16;
+  font-weight: 800;
+}
+.pcard-buy:hover:not(:disabled) {
+  background: #f5cb67;
+}
+.pcard-muted {
+  border: 0;
+  background: #e8ddcb;
+  color: #5b5047;
+}
+.pcard-error {
+  display: block;
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: #8a2c1a;
+}
+
+/* "Bientôt plus" filler card */
+.pcard-soon-icon {
+  width: 110px;
+  height: 110px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #36251d;
+}
+.pcard-soon.tone-sand .pcard-soon-icon {
+  background: #ead9bd;
+}
+.pcard-soon.tone-yellow .pcard-soon-icon {
+  background: #f2d38a;
+}
+.pcard-soon.tone-sage .pcard-soon-icon {
+  background: #dfe3d1;
+}
+.pcard-soon.tone-clay .pcard-soon-icon {
+  background: #e3c8b2;
+}
+.pcard-soon.tone-cream .pcard-soon-icon {
+  background: #efe5d2;
+}
+.pcard-badge-soon {
+  background: #efbd4b;
+  color: #2b1d16;
+}
+.pcard-soon-text {
+  margin-bottom: 14px;
+  font-size: 14.5px;
+  color: #6b5d50;
+}
+
+/* Nos produits header */
+.rayon-products-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.rayon-products + .rayon-section {
+  padding-top: 0;
+}
+
+@media (max-width: 760px) {
+  .pcard {
+    padding: 8px 8px 10px;
+    border-radius: 14px;
+  }
+  .pcard-title {
+    margin: 10px 2px 4px;
+    font-size: 15px !important;
+  }
+  .pcard-price {
+    margin-bottom: 10px;
+    font-size: 17px !important;
+  }
+  .pcard-button {
+    min-height: 42px;
+    padding: 7px 6px;
+    font-size: 13.5px;
+    gap: 5px;
+  }
+  .pcard-button svg {
+    display: none;
+  }
+  .pcard-soon-icon {
+    width: 78px;
+    height: 78px;
+  }
+}
+
+/* Nouveautés */
+.pcard-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rayon-section + .new-arrivals {
+  padding-top: 0;
+}
+/* Every row the same height, so all product rectangles are equal across the whole grid. */
+.product-grid {
+  grid-auto-rows: 1fr;
+}

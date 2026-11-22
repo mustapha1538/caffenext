@@ -18,9 +18,9 @@ export function publicCard(product: ProductDocument) {
 export async function productDetails(rawSlug: unknown) {
   const slug = z.string().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).parse(rawSlug);
   const product = await Product.findOne({slug,status:'active'});
-  if(!product)throw new HttpError(404,'This product is not available.');
+  if(!product)throw new HttpError(404,'Ce produit n’est pas disponible.');
   const category = await Category.findOne({_id:product.category,isActive:true});
-  if(!category)throw new HttpError(404,'This product is not available.');
+  if(!category)throw new HttpError(404,'Ce produit n’est pas disponible.');
   const related = await Product.find({category:category._id,status:'active',_id:{$ne:product._id}}).sort({createdAt:-1,_id:-1}).limit(4);
   return { product:{...publicCard(product),description:product.description,sku:product.sku,
     priceCentimes:product.priceCentimes,discountPriceCentimes:product.discountPriceCentimes??null,

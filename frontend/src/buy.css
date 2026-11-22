@@ -1,0 +1,178 @@
+/* Simple, distraction-free buying: product page, product cards and promo section. */
+
+/* Promo section */
+.spotlight-section-title {
+  padding-top: 46px;
+  text-align: center;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 15px !important;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  color: #7a5a22;
+}
+.spotlight-band .spotlight {
+  padding-top: 26px;
+}
+.spotlight-copy h2 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.spotlight-actions .button {
+  min-width: 220px;
+}
+.spotlight-out {
+  font-size: 17px;
+  font-weight: 600;
+  color: #8a2c1a;
+}
+.buy-now-button {
+  background: #efbd4b;
+  color: #2b1d16;
+  font-weight: 800;
+}
+.buy-now-button:hover:not(:disabled) {
+  background: #f5cb67;
+}
+
+/* Product page buy box */
+.detail-out {
+  margin: 4px 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #8a2c1a;
+}
+.detail-buy-box {
+  display: grid;
+  gap: 12px;
+  max-width: 460px;
+  margin-top: 8px;
+  padding: 20px;
+  border: 1px solid #e6dccb;
+  border-radius: 14px;
+  background: #fffdf8;
+}
+.detail-buy-box .variant-select-label {
+  margin: 0;
+}
+.detail-qty-row,
+.detail-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.detail-total {
+  padding-top: 12px;
+  border-top: 1px solid #efe6d6;
+}
+.detail-total strong {
+  font-size: 22px;
+}
+.detail-stepper {
+  height: 46px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #fff;
+}
+.detail-stepper button {
+  width: 46px !important;
+  font-size: 20px;
+  color: #2b1d16;
+}
+.detail-stepper button:disabled {
+  opacity: 0.4;
+}
+.detail-stepper input {
+  width: 54px !important;
+}
+.detail-add-button,
+.detail-buy-button {
+  width: 100%;
+  min-height: 54px;
+  border-radius: 10px;
+  font-size: 16.5px;
+}
+
+/* Product cards */
+.card-buy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #efbd4b;
+  color: #2b1d16;
+  font-size: 15.5px;
+  font-weight: 800;
+  transition: background 0.15s;
+}
+.card-buy-button:hover:not(:disabled) {
+  background: #f5cb67;
+}
+.card-buy-button.is-muted {
+  background: #efe6d6;
+  color: #5b5047;
+}
+.card-buy-error {
+  display: block;
+  margin-top: 6px;
+  color: #8a2c1a;
+  font-size: 13.5px;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+
+/* Breadcrumb stays on one line; long product names are shortened. */
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  white-space: nowrap;
+  font-size: 14px !important;
+  color: var(--muted);
+}
+.breadcrumbs a:hover {
+  color: var(--brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.breadcrumbs > svg {
+  flex: none;
+  opacity: 0.7;
+}
+.breadcrumbs > span:last-child {
+  color: var(--brown);
+  font-weight: 600;
+}
+.breadcrumbs > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 760px) {
+  .spotlight-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .spotlight-actions .button {
+    width: 100%;
+    min-width: 0;
+  }
+  .spotlight-section-title {
+    padding-top: 32px;
+  }
+  .detail-buy-box {
+    max-width: none;
+    padding: 16px;
+  }
+}

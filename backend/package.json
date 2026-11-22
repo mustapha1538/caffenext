@@ -14,13 +14,19 @@
     "check:db": "node --env-file=.env dist/scripts/check-db.js",
     "typecheck": "tsc --noEmit",
     "pretest": "npm run build",
-    "test": "node --test dist/models/models.test.js dist/tests/auth.test.js",
+    "test": "node --test dist/models/models.test.js dist/tests/auth.test.js dist/tests/checkout.test.js",
     "pretest:integration": "npm run build",
-    "test:integration": "node --env-file=.env --test dist/tests/auth.integration.test.js",
+    "test:integration": "node --env-file=.env --test dist/tests/auth.integration.test.js dist/tests/checkout.integration.test.js",
     "preadmin:create": "npm run build",
     "admin:create": "node --env-file=.env dist/scripts/create-admin.js",
     "presession:init": "npm run build",
-    "session:init": "node dist/scripts/init-session.js"
+    "session:init": "node dist/scripts/init-session.js",
+    "predemo:add": "npm run build",
+    "demo:add": "node --env-file=.env dist/scripts/demo-products.js add",
+    "predemo:remove": "npm run build",
+    "demo:remove": "node --env-file=.env dist/scripts/demo-products.js remove",
+    "prestore:configure":"npm run build",
+    "store:configure":"node --env-file=.env dist/scripts/configure-store.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -5,6 +5,9 @@ import { AuthProvider } from "./context/auth";
 import { CartProvider } from "./context/CartProvider";
 import { App } from "./App";
 import "./styles.css";
+import "./buy.css";
+import "./rayons.css";
+import "./cards.css";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

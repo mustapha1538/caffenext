@@ -1,0 +1,349 @@
+/* Home page carousel: native swipe via scroll-snap, arrows and dots on top. */
+.hero-carousel {
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  background: #f5efe4;
+}
+.hero-carousel.is-loading {
+  min-height: 568px;
+}
+.hero-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.hero-track::-webkit-scrollbar {
+  display: none;
+}
+.hero-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.hero-slide > .hero {
+  border-bottom: 0;
+  height: 100%;
+}
+
+/* Uploaded banners: full-width images, recommended 1920 x 840 pixels. */
+.banner-slide {
+  display: block;
+  aspect-ratio: 16 / 7;
+  background: #efe6d6;
+}
+.banner-slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Built-in promotional slides */
+.promo-slide {
+  height: 100%;
+  min-height: 568px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 40px;
+  padding: 60px max(56px, calc((100vw - 1320px) / 2)) 80px;
+}
+.promo-kicker {
+  display: inline-block;
+  margin-bottom: 18px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.promo-copy h2 {
+  font-size: clamp(42px, 4.6vw, 72px);
+  line-height: 1.05;
+  margin-bottom: 20px;
+}
+.promo-copy p {
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 520px;
+  margin-bottom: 30px;
+}
+.promo-yellow {
+  background: linear-gradient(120deg, #f2c75a 0%, #efbd4b 55%, #e6ad33 100%);
+  color: #2b1d16;
+}
+.promo-yellow .promo-kicker {
+  color: #6e4c0d;
+}
+.promo-yellow .promo-copy p {
+  color: #4a3410;
+}
+.promo-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.promo-circle {
+  width: min(360px, 32vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 253, 248, 0.55);
+  color: #2b1d16;
+}
+.promo-badge {
+  position: absolute;
+  right: 12%;
+  top: 6%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 22px;
+  border-radius: 18px;
+  background: #2b1d16;
+  color: #efbd4b;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  transform: rotate(6deg);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.5);
+}
+.promo-badge small {
+  font-size: 13px !important;
+  letter-spacing: 0.16em;
+  color: #fff3d6;
+  margin-bottom: 6px;
+}
+.promo-cream {
+  background: linear-gradient(120deg, #f7f0e3 0%, #efe3cd 100%);
+  color: #2b1d16;
+}
+.promo-cream .promo-kicker {
+  color: #8a5f1a;
+}
+.promo-cream .promo-copy p {
+  color: #5b5047;
+}
+.promo-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.promo-category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 170px;
+  padding: 18px;
+  border-radius: 18px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  transition: transform 0.2s;
+}
+.promo-category:hover {
+  transform: translateY(-4px);
+}
+.promo-category.tone-sand {
+  background: #e5d5bb;
+  color: #5d4632;
+}
+.promo-category.tone-yellow {
+  background: #ebc56c;
+  color: #5a400f;
+}
+.promo-category.tone-sage {
+  background: #d9ddcb;
+  color: #4f5a3c;
+}
+.promo-category.tone-clay {
+  background: #d7bca6;
+  color: #66432f;
+}
+.promo-brown {
+  background: radial-gradient(circle at 80% 30%, #4a3326 0%, #2b1d16 60%);
+  color: #fff8ec;
+}
+.promo-brown .promo-kicker {
+  color: #efbd4b;
+}
+.promo-brown .promo-copy p {
+  color: #e2d3bd;
+}
+.promo-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.promo-steps li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(255, 248, 236, 0.08);
+  border: 1px solid rgba(255, 248, 236, 0.14);
+  font-size: 19px;
+  font-weight: 600;
+}
+.promo-steps svg {
+  flex-shrink: 0;
+  color: #efbd4b;
+}
+
+/* Controls */
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 253, 248, 0.9);
+  color: #2b1d16;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    background 0.2s;
+}
+.hero-carousel:hover .hero-arrow,
+.hero-arrow:focus-visible {
+  opacity: 1;
+}
+.hero-arrow:hover {
+  background: #fff;
+}
+.hero-arrow-prev {
+  left: 18px;
+}
+.hero-arrow-next {
+  right: 18px;
+}
+.hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(43, 29, 22, 0.35);
+}
+.hero-dots button {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.6);
+  transition:
+    width 0.25s,
+    background 0.25s;
+}
+.hero-dots button.is-active {
+  width: 30px;
+  background: #fff;
+}
+
+@media (max-width: 900px) {
+  .promo-slide {
+    grid-template-columns: 1fr;
+    gap: 26px;
+    min-height: 0;
+    padding: 40px 24px 70px;
+  }
+  .promo-art {
+    display: none;
+  }
+  .promo-copy p {
+    font-size: 17px;
+  }
+  .promo-categories {
+    gap: 10px;
+  }
+  .promo-category {
+    min-height: 110px;
+    font-size: 15.5px;
+  }
+  .promo-steps li {
+    padding: 14px 16px;
+    font-size: 16.5px;
+  }
+  .hero-carousel.is-loading {
+    min-height: 420px;
+  }
+}
+@media (hover: none) {
+  .hero-arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .hero-slide > .hero .hero-visual {
+    display: none;
+  }
+  .hero-slide > .hero .hero-copy {
+    padding: 36px 22px 64px;
+  }
+  .hero-slide > .hero h1 {
+    font-size: 52px;
+  }
+  .hero-slide > .hero .hero-footnote {
+    padding-top: 24px;
+  }
+  .announcement > span:last-child {
+    display: none;
+  }
+  .announcement {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .promo-copy h2 {
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+  .promo-kicker {
+    margin-bottom: 10px;
+    font-size: 12.5px;
+  }
+  .promo-copy p {
+    font-size: 16px;
+    margin-bottom: 18px;
+  }
+  .promo-slide {
+    gap: 18px;
+    padding: 30px 20px 64px;
+  }
+  .promo-category {
+    min-height: 82px;
+    padding: 10px;
+    gap: 6px;
+    font-size: 14.5px;
+    border-radius: 14px;
+  }
+  .promo-category svg {
+    width: 30px;
+    height: 30px;
+  }
+  .promo-steps {
+    gap: 8px;
+  }
+  .promo-steps li {
+    padding: 11px 14px;
+    font-size: 15.5px;
+  }
+}

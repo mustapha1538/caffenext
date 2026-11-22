@@ -1,0 +1,164 @@
+/* Site footer: dark coffee background, brand + socials, three link columns, thin bottom bar. */
+.site-footer {
+  position: relative;
+  margin-top: 40px;
+  background: #2b1f19;
+  color: #d9cab6;
+}
+/* Thin honey line on top. */
+.site-footer::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, var(--yellow), #d39a3a 60%, var(--yellow));
+}
+.sf-main {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 48px;
+  padding: 56px 0 48px;
+}
+.sf-about .brand > span {
+  font-size: 32px;
+}
+.sf-about .brand small {
+  color: #cdb89b;
+}
+.sf-about > p {
+  max-width: 300px;
+  margin: 18px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #b9a48c;
+}
+.sf-follow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 26px;
+}
+.sf-follow > span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e9d7bd;
+}
+.sf-socials {
+  display: flex;
+  gap: 10px;
+}
+.sf-social {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #5a473a;
+  border-radius: 50%;
+  color: #f3e6d4;
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+.sf-social svg {
+  width: 19px;
+  height: 19px;
+}
+a.sf-social:hover,
+a.sf-social:focus-visible {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #2b1f19;
+  transform: translateY(-2px);
+}
+.sf-social.is-soon {
+  opacity: 0.55;
+  cursor: default;
+}
+.sf-col h3 {
+  position: relative;
+  margin: 0 0 20px;
+  padding-bottom: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f6ead8;
+}
+.sf-col h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 28px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--yellow);
+}
+.sf-col > a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: #c9b7a1;
+  text-decoration: none;
+  transition: color 0.15s, transform 0.15s;
+}
+.sf-col > a svg {
+  flex: none;
+  align-self: flex-start;
+  margin-top: 0.3em;
+  color: #8c735d;
+  transition: color 0.15s;
+}
+.sf-col > a:hover,
+.sf-col > a:focus-visible {
+  color: #f5cf7b;
+  transform: translateX(3px);
+}
+.sf-col > a:hover svg {
+  color: var(--yellow);
+}
+.sf-bottom {
+  border-top: 1px solid #45352b;
+  background: #241a15;
+}
+.sf-bottom .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  font-size: 13px;
+  color: #a8937c;
+}
+.sf-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 760px) {
+  .sf-main {
+    gap: 32px 18px;
+    padding: 40px 0 34px;
+  }
+  .sf-main {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sf-about {
+    grid-column: 1 / -1;
+  }
+  .sf-about .brand > span {
+    font-size: 30px;
+  }
+  .sf-col > a {
+    font-size: 15px;
+  }
+  .sf-bottom .wrap {
+    flex-direction: column;
+    gap: 6px;
+    /* Room for the WhatsApp button at the bottom right. */
+    padding: 16px 0 calc(22px + env(safe-area-inset-bottom));
+    text-align: center;
+  }
+}

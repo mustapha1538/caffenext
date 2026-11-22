@@ -6,16 +6,16 @@ export function ProtectedRoute() {
   if (loading)
     return (
       <div className="page-status" role="status">
-        <span className="spinner" /> Checking your session…
+        <span className="spinner" /> Vérification de votre session…
       </div>
     );
   if (error)
     return (
       <div className="page-status" role="alert">
-        <h1>We couldn’t check your account.</h1>
+        <h1>Impossible de vérifier votre compte.</h1>
         <p>{error}</p>
         <button className="button button-brown" onClick={() => void refresh()}>
-          Try again
+          Réessayer
         </button>
       </div>
     );

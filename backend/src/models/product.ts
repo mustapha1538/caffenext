@@ -17,7 +17,7 @@ const variantSchema = new Schema({
 
 variantSchema.pre('validate', function () {
   if (this.discountPriceCentimes != null && this.discountPriceCentimes >= this.priceCentimes) {
-    this.invalidate('discountPriceCentimes', 'Discount price must be lower than the regular price.');
+    this.invalidate('discountPriceCentimes', 'Le prix promotionnel doit être inférieur au prix normal.');
   }
 });
 
@@ -52,20 +52,20 @@ export const productSchema = new Schema({
   isBestSeller: { type: Boolean, default: false },
   isNewArrival: { type: Boolean, default: false },
   variants: { type: [variantSchema], default: [] },
-}, { timestamps: true, strict: 'throw' });
+}, { timestamps: true, strict: 'throw', optimisticConcurrency:true });
 
 productSchema.pre('validate', function () {
   if (this.discountPriceCentimes != null && this.discountPriceCentimes >= this.priceCentimes) {
-    this.invalidate('discountPriceCentimes', 'Discount price must be lower than the regular price.');
+    this.invalidate('discountPriceCentimes', 'Le prix promotionnel doit être inférieur au prix normal.');
   }
   const codes = this.variants.map(variant => variant.code);
-  if (new Set(codes).size !== codes.length) this.invalidate('variants', 'Variant codes must be unique within a product.');
+  if (new Set(codes).size !== codes.length) this.invalidate('variants', 'Les codes de variante doivent être uniques pour un même produit.');
   // Variant stock is authoritative when variants exist; parent stock must remain zero.
   if (this.variants.length && this.stockQuantity !== 0) {
-    this.invalidate('stockQuantity', 'Use variant stock only for products with variants.');
+    this.invalidate('stockQuantity', 'Le stock par variante est réservé aux produits avec variantes.');
   }
   if (this.status === 'active' && !this.images.length) {
-    this.invalidate('images', 'An active product needs at least one image.');
+    this.invalidate('images', 'Un produit publié doit avoir au moins une photo.');
   }
 });
 

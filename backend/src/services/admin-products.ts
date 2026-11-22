@@ -8,21 +8,23 @@ import { HttpError } from '../utils/http-error.js';
 
 export async function getAdminProduct(id: string) {
   const product = await Product.findById(objectId.parse(id));
-  if (!product) throw new HttpError(404,'Product not found.');
+  if (!product) throw new HttpError(404,'Produit introuvable.');
   return product;
 }
 export async function saveAdminProduct(body: unknown, id?: string) {
   const input = productInput.parse(body);
   const category = await Category.findById(input.category);
-  if (!category || (input.status === 'active' && !category.isActive)) throw new HttpError(400,'Choose an existing active category before publishing.');
+  if (!category || (input.status === 'active' && !category.isActive)) throw new HttpError(400,'Choisissez une catégorie active avant de publier.');
   for (const image of input.images) {
     if (image.url.startsWith('/uploads/')) {
       try { await access(join(imageDirectory(), image.url.slice('/uploads/'.length))); }
-      catch { throw new HttpError(400,'An image is missing from this computer. Upload it again before saving.'); }
+      catch { throw new HttpError(400,'Une photo est introuvable sur cet ordinateur. Ajoutez-la à nouveau avant d’enregistrer.'); }
     }
   }
   const product = id ? await getAdminProduct(id) : new Product();
-  product.set({ ...input,
+  if(id&&input.expectedVersion!==product.__v)throw new HttpError(409,'Ce produit ou son stock a changé. Rechargez la page avant d’enregistrer.');
+  const {expectedVersion,...fields}=input;
+  product.set({ ...fields,
     discountPriceCentimes: input.discountPriceCentimes ?? undefined,
     weightGrams: input.weightGrams ?? undefined,
     packQuantity: input.packQuantity ?? undefined,

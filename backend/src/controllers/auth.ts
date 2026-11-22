@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
-import { registrationSchema, loginSchema } from '../validators/auth.js';
-import { createCustomer, verifyCredentials, publicUser } from '../services/auth.js';
+import { loginSchema } from '../validators/auth.js';
+import { verifyCredentials, publicUser } from '../services/auth.js';
 import { newCsrfToken } from '../middleware/csrf.js';
 import { sessionCookieName, sessionCookieOptions } from '../config/session.js';
 import { HttpError } from '../utils/http-error.js';
@@ -18,17 +18,10 @@ export function csrfToken(req: Request, res: Response) {
   res.json({ csrfToken: req.session.csrfToken });
 }
 
-export async function register(req: Request, res: Response) {
-  const input = registrationSchema.parse(req.body);
-  const user = await createCustomer(input);
-  const csrfToken = await establishSession(req, user._id.toString());
-  res.status(201).json({ user: publicUser(user), csrfToken });
-}
-
 export async function login(req: Request, res: Response) {
   const input = loginSchema.parse(req.body);
   const user = await verifyCredentials(input.email, input.password);
-  if (!user) throw new HttpError(401, 'Invalid email or password.');
+  if (!user) throw new HttpError(401, 'E-mail ou mot de passe incorrect.');
   const csrfToken = await establishSession(req, user._id.toString());
   res.json({ user: publicUser(user), csrfToken });
 }

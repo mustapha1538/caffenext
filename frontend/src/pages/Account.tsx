@@ -38,13 +38,15 @@ export function Account({ admin = false }: { admin?: boolean }) {
         <ShieldCheck size={32} />
         <h1>
           {accessError
-            ? "Administrator access required."
-            : "Checking administrator access…"}
+            ? "Accès réservé aux administrateurs."
+            : "Vérification de l’accès administrateur…"}
         </h1>
-        <p>{accessError || "Verifying your account with the store."}</p>
+        <p>
+          {accessError || "Vérification de votre compte auprès de la boutique."}
+        </p>
         {accessError && (
-          <Link to="/account" className="button button-brown">
-            Back to your account
+          <Link to="/" className="button button-brown">
+            Retour à la boutique
           </Link>
         )}
       </section>
@@ -53,27 +55,27 @@ export function Account({ admin = false }: { admin?: boolean }) {
   return (
     <section className="wrap account-page">
       <span className="eyebrow">
-        {admin ? "ADMINISTRATOR WORKSPACE" : "YOUR COFFEE CORNER"}
+        {admin ? "ESPACE ADMINISTRATEUR" : "VOTRE ESPACE"}
       </span>
       <h1>
-        Hello, <em>{user?.name.split(" ")[0]}.</em>
+        Bonjour, <em>{user?.name.split(" ")[0]}.</em>
       </h1>
       <p>
         {admin
-          ? "Your CAFFENEXT store starts here."
-          : "Welcome to your CAFFENEXT account."}
+          ? "Votre boutique MACHINEXT se gère ici."
+          : "Bienvenue dans votre compte MACHINEXT."}
       </p>
       <div className="account-grid">
         <article className="account-card">
           <UserRound size={26} />
-          <h2>Your profile</h2>
+          <h2>Votre profil</h2>
           <dl>
-            <dt>Name</dt>
+            <dt>Nom</dt>
             <dd>{user?.name}</dd>
-            <dt>Email</dt>
+            <dt>E-mail</dt>
             <dd>{user?.email}</dd>
-            <dt>Account</dt>
-            <dd>{user?.role === "admin" ? "Administrator" : "Customer"}</dd>
+            <dt>Compte</dt>
+            <dd>{user?.role === "admin" ? "Administrateur" : "Client"}</dd>
           </dl>
           <button
             className="button button-outline"
@@ -81,7 +83,7 @@ export function Account({ admin = false }: { admin?: boolean }) {
             disabled={busy}
           >
             <LogOut size={17} />
-            {busy ? "Signing out…" : "Sign out"}
+            {busy ? "Déconnexion…" : "Se déconnecter"}
           </button>
         </article>
         <article className="account-card account-next">
@@ -89,16 +91,16 @@ export function Account({ admin = false }: { admin?: boolean }) {
           <h2>
             {admin
               ? verified
-                ? "Administrator access verified."
+                ? "Accès administrateur vérifié."
                 : error
-                  ? "Access could not be verified."
-                  : "Verifying your access…"
-              : "Make yourself at home."}
+                  ? "L’accès n’a pas pu être vérifié."
+                  : "Vérification de votre accès…"
+              : "Bienvenue."}
           </h2>
           <p>
             {admin
-              ? "Add your products, upload photos, and manage prices and stock. Order management will be added with checkout."
-              : "Your account is ready. Order history will become available when checkout opens."}
+              ? "Ajoutez des produits et des photos, gérez les prix, le stock et les commandes des clients."
+              : "Consultez vos commandes et suivez-les jusqu’à la livraison."}
           </p>
           <Link
             className="text-link"
@@ -111,10 +113,17 @@ export function Account({ admin = false }: { admin?: boolean }) {
             }
           >
             {admin
-              ? "Manage products & images"
+              ? "Gérer les produits et photos"
               : user?.role === "admin"
-                ? "Administrator workspace"
-                : "Explore the collection"}
+                ? "Espace administrateur"
+                : "Voir les produits"}
+            <ArrowUpRight size={17} />
+          </Link>
+          <Link
+            className="text-link account-orders-link"
+            to={admin ? "/admin/orders" : "/account/orders"}
+          >
+            {admin ? "Gérer les commandes clients" : "Voir mes commandes"}
             <ArrowUpRight size={17} />
           </Link>
         </article>

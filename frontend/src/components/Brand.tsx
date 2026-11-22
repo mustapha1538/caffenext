@@ -4,15 +4,15 @@ export function Brand({ light = false }: { light?: boolean }) {
     <Link
       to="/"
       className={`brand ${light ? "brand-light" : ""}`}
-      aria-label="CAFFENEXT home"
+      aria-label="Accueil MACHINEXT"
     >
       <span>
-        caffe
+        machi
         <span className="brand-next">
           next<span className="brand-dot">.</span>
         </span>
       </span>
-      <small>YOUR NEXT GREAT CUP.</small>
+      <small>LE CAFÉ, EN TOUTE SIMPLICITÉ.</small>
     </Link>
   );
 }

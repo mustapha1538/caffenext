@@ -7,13 +7,19 @@ import { Category } from '../models/category.js';
 import { Product } from '../models/product.js';
 import { getAdminProduct, saveAdminProduct, createCategory } from '../services/admin-products.js';
 import { uploadImages } from '../controllers/uploads.js';
+import { getBanners, saveBanners } from '../services/banners.js';
+import { adminPromo, savePromo } from '../services/promo.js';
 
 export const adminProductsRouter = Router();
 adminProductsRouter.use(requireAuth, requireAdmin);
 const upload = multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:6,fields:0,parts:6}});
 const uploadLimit = rateLimit({ windowMs:60*1000,limit:10,standardHeaders:'draft-8',legacyHeaders:false,
-  message:{error:'Too many image uploads. Please try again in a minute.'} });
+  message:{error:'Trop d’envois de photos. Réessayez dans une minute.'} });
 adminProductsRouter.post('/uploads',uploadLimit,upload.array('images',6),uploadImages);
+adminProductsRouter.get('/promo',async (_req,res) => { res.json(await adminPromo()); });
+adminProductsRouter.put('/promo',async (req,res) => { res.json(await savePromo(req.body)); });
+adminProductsRouter.get('/banners',async (_req,res) => { res.json({banners:await getBanners()}); });
+adminProductsRouter.put('/banners',async (req,res) => { res.json({banners:await saveBanners(req.body)}); });
 adminProductsRouter.get('/categories',async (_req,res) => { res.json({categories:await Category.find().sort({sortOrder:1,name:1})}); });
 adminProductsRouter.post('/categories',async (req,res) => { res.status(201).json({category:await createCategory(req.body)}); });
 adminProductsRouter.get('/products',async (req,res) => {

@@ -13,6 +13,12 @@ import { useCart } from "../context/cart-context";
 import { lineKey } from "../utils/cart-storage";
 import { formatMad } from "../utils/money";
 import type { QuotedCartLine } from "../types/cart";
+import {
+  FreeDeliveryProgress,
+  CategoryTiles,
+  HowToOrder,
+} from "../components/StoreSections";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 function CartItem({ item }: { item: QuotedCartLine }) {
   const cart = useCart();
   const [draft, setDraft] = useState(String(item.quantity));
@@ -53,7 +59,7 @@ function CartItem({ item }: { item: QuotedCartLine }) {
         {item.variantName && <p className="cart-variant">{item.variantName}</p>}
         {item.slug && (
           <p className="cart-unit-price">
-            {formatMad(item.unitPriceCentimes)} each
+            {formatMad(item.unitPriceCentimes)} l’unité
           </p>
         )}
         {item.issue && (
@@ -64,14 +70,14 @@ function CartItem({ item }: { item: QuotedCartLine }) {
         <div className="cart-item-controls">
           <div className="quantity-stepper">
             <button
-              aria-label={`Decrease quantity of ${item.name}`}
+              aria-label={`Diminuer la quantité de ${item.name}`}
               onClick={() => void update(item.quantity - 1)}
               disabled={cart.busy || item.quantity <= 1}
             >
               <Minus size={14} />
             </button>
             <input
-              aria-label={`Quantity for ${item.name}`}
+              aria-label={`Quantité pour ${item.name}`}
               type="number"
               min={1}
               max={99}
@@ -88,7 +94,7 @@ function CartItem({ item }: { item: QuotedCartLine }) {
               }}
             />
             <button
-              aria-label={`Increase quantity of ${item.name}`}
+              aria-label={`Augmenter la quantité de ${item.name}`}
               onClick={() => void update(item.quantity + 1)}
               disabled={
                 cart.busy ||
@@ -101,12 +107,12 @@ function CartItem({ item }: { item: QuotedCartLine }) {
           </div>
           <button
             className="cart-remove"
-            aria-label={`Remove ${item.name} from cart`}
+            aria-label={`Retirer ${item.name} du panier`}
             onClick={() => cart.remove(item.productId, item.variantId)}
             disabled={cart.busy}
           >
             <Trash2 size={14} />
-            Remove
+            Retirer
           </button>
         </div>
         {error && (
@@ -116,7 +122,7 @@ function CartItem({ item }: { item: QuotedCartLine }) {
         )}
       </div>
       <strong className="cart-line-total">
-        {item.issue ? "Unavailable" : formatMad(item.lineTotalCentimes)}
+        {item.issue ? "Indisponible" : formatMad(item.lineTotalCentimes)}
       </strong>
     </article>
   );
@@ -126,25 +132,21 @@ export function Cart() {
   const [notice, setNotice] = useState("");
   return (
     <section className="wrap cart-page">
-      <div className="breadcrumbs">
-        <Link to="/">Home</Link>
-        <ArrowRight size={12} />
-        <span>Shopping cart</span>
-      </div>
+      <Breadcrumbs
+        items={[{ label: "Accueil", to: "/" }, { label: "Votre panier" }]}
+      />
       <div className="cart-page-heading">
         <div>
-          <span className="eyebrow">
-            A LITTLE CLOSER TO YOUR NEXT GREAT CUP
-          </span>
-          <h1>Your coffee corner.</h1>
+          <span className="eyebrow">VOTRE SÉLECTION</span>
+          <h1>Votre panier.</h1>
           <p>
             {cart.lines.length
-              ? `${cart.lines.reduce((sum, line) => sum + line.quantity, 0)} items, saved in this browser.`
-              : "A few good essentials make all the difference."}
+              ? `${cart.lines.reduce((sum, line) => sum + line.quantity, 0)} article(s), enregistré(s) sur cet appareil.`
+              : "Retrouvez ici les produits que vous avez choisis."}
           </p>
         </div>
-        <Link className="text-link" to="/shop">
-          Continue shopping
+        <Link className="text-link" to="/">
+          Continuer mes achats
           <ArrowRight size={16} />
         </Link>
       </div>
@@ -161,23 +163,36 @@ export function Cart() {
       {!cart.lines.length ? (
         <div className="empty-state cart-empty">
           <ShoppingBag size={40} strokeWidth={1} />
-          <h2>Your next ritual is waiting.</h2>
+          <h2>Votre panier est vide.</h2>
           <p>
-            Your cart is empty. Explore the collection and find something that
-            feels like you.
+            Vous n’avez encore rien ajouté. Parcourez la boutique et choisissez
+            vos produits.
           </p>
-          <Link to="/shop" className="button button-brown">
-            Find your next essential
+          <Link to="/" className="button button-brown">
+            Retour à l’accueil
             <ArrowRight size={17} />
           </Link>
         </div>
-      ) : cart.error ? (
+      ) : null}
+      {!cart.lines.length && (
+        <div className="cart-empty-extras">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">PAR OÙ COMMENCER</span>
+              <h2>Parcourez nos rayons.</h2>
+            </div>
+          </div>
+          <CategoryTiles />
+          <HowToOrder />
+        </div>
+      )}
+      {!cart.lines.length ? null : cart.error ? (
         <div className="empty-state" role="alert">
-          <h2>We couldn’t check your cart.</h2>
-          <p>{cart.error} Your saved items are still here.</p>
+          <h2>Impossible de vérifier votre panier.</h2>
+          <p>{cart.error} Vos articles sont toujours enregistrés.</p>
           <button className="button button-brown" onClick={cart.refresh}>
             <RefreshCw size={16} />
-            Check again
+            Vérifier à nouveau
           </button>
           <div className="unverified-cart-items">
             {cart.lines.map((line) => (
@@ -186,10 +201,10 @@ export function Cart() {
                 key={lineKey(line)}
                 onClick={() => {
                   cart.remove(line.productId, line.variantId);
-                  setNotice("Item removed from your saved cart.");
+                  setNotice("Article retiré de votre panier.");
                 }}
               >
-                Remove saved item ({line.quantity} units)
+                Retirer l’article ({line.quantity} unité(s))
                 <Trash2 size={13} />
               </button>
             ))}
@@ -198,7 +213,7 @@ export function Cart() {
       ) : cart.loading || !cart.quote ? (
         <div className="page-status" role="status">
           <span className="spinner" />
-          Checking current prices and stock…
+          Vérification des prix et du stock…
         </div>
       ) : (
         <div className="cart-grid">
@@ -207,45 +222,46 @@ export function Cart() {
               <CartItem key={lineKey(item)} item={item} />
             ))}
             <div className="cart-recheck">
-              <span>Prices and stock checked against the store.</span>
+              <span>Prix et stock vérifiés.</span>
               <button
                 className="text-link"
                 onClick={cart.refresh}
                 disabled={cart.busy}
               >
                 <RefreshCw size={14} />
-                Check again
+                Vérifier à nouveau
               </button>
             </div>
           </div>
           <aside className="cart-summary">
-            <span className="eyebrow">YOUR RITUAL, IN THE MAKING</span>
-            <h2>Cart summary</h2>
+            <span className="eyebrow">RÉCAPITULATIF</span>
+            <h2>Résumé du panier</h2>
             <div className="cart-summary-row">
               <span>
                 {cart.quote.hasIssues
-                  ? "Available items subtotal"
-                  : "Items subtotal"}
+                  ? "Sous-total des articles disponibles"
+                  : "Sous-total des articles"}
               </span>
               <strong>{formatMad(cart.quote.subtotalCentimes)}</strong>
             </div>
             {cart.quote.hasIssues && (
               <p className="cart-summary-warning">
-                Unavailable items are excluded. Please update quantities or
-                remove them.
+                Les articles indisponibles ne sont pas comptés. Modifiez les
+                quantités ou retirez-les.
               </p>
             )}
-            <p className="cart-shipping-note">Shipping is not included.</p>
-            <div className="checkout-status">
-              <ShoppingBag size={22} />
-              <h3>Checkout is being prepared.</h3>
-              <p>
-                You can save your selection and return to it later. No order has
-                been placed.
-              </p>
-            </div>
-            <Link to="/shop" className="button button-outline">
-              Keep exploring
+            <FreeDeliveryProgress subtotal={cart.quote.subtotalCentimes} />
+            {!cart.quote.hasIssues && (
+              <Link
+                to="/checkout"
+                className="button button-brown checkout-link"
+              >
+                Passer la commande
+                <ArrowRight size={17} />
+              </Link>
+            )}
+            <Link to="/" className="button button-outline">
+              Continuer mes achats
               <ArrowRight size={16} />
             </Link>
           </aside>

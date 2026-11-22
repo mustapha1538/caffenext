@@ -1,113 +1,145 @@
-import { useState, type FormEvent } from "react";
-import {
-  Link,
-  NavLink,
-  Outlet,
-  useNavigate,
-  useLocation,
-} from "react-router-dom";
+import { useEffect, useRef, useState, type FormEvent, type Ref } from "react";
+import { Link, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   ArrowUpRight,
   Search,
-  UserRound,
   Menu,
-  X,
-  Coffee,
   MapPin,
-  Banknote,
   ShoppingBag,
+  Truck,
+  X,
 } from "lucide-react";
 import { Brand } from "../components/Brand";
+import { CategoryDrawer } from "../components/CategoryDrawer";
+import "../drawer.css";
+import "../sticky-header.css";
+import { WhatsAppButton } from "../components/WhatsAppButton";
+import { AddedToCartPanel } from "../components/AddedToCartPanel";
+import { SiteFooter } from "../components/SiteFooter";
 import { categories } from "../data/categories";
-import { useAuth } from "../context/auth";
 import { useCart } from "../context/cart-context";
+import { useDeliveryConfig } from "../components/StoreSections";
+import { formatMadShort } from "../utils/money";
 export function StoreLayout() {
-  const { user } = useAuth();
   const { lines } = useCart();
+  const freeFrom = useDeliveryConfig().freeShippingFromCentimes;
   const cartCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  // Phone: the search bar opens from the magnifying glass next to the cart.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const mobileInput = useRef<HTMLInputElement>(null);
+  // The header stays at the top while scrolling; once the page has moved it gets slimmer.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const navigate = useNavigate();
   const location = useLocation();
+  useEffect(() => setSearchOpen(false), [location.key]);
+  useEffect(() => {
+    if (searchOpen) mobileInput.current?.focus();
+  }, [searchOpen]);
   function search(event: FormEvent) {
     event.preventDefault();
-    navigate(
-      `/shop${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`,
-    );
+    // Nothing typed: nothing to search.
+    if (!query.trim()) return;
+    navigate(`/shop?q=${encodeURIComponent(query.trim())}`);
     setMenuOpen(false);
   }
+  const searchForm = (
+    className: string,
+    inputRef?: Ref<HTMLInputElement>,
+  ) => (
+    <form role="search" onSubmit={search} className={className}>
+      <Search size={20} />
+      <input
+        ref={inputRef}
+        type="search"
+        enterKeyHint="search"
+        aria-label="Rechercher un produit"
+        placeholder="Rechercher un produit (capsules, tasses, machine…)"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+      />
+      <button
+        aria-label="Lancer la recherche"
+        type="submit"
+        disabled={!query.trim()}
+      >
+        <ArrowUpRight size={20} />
+      </button>
+    </form>
+  );
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        Aller au contenu
       </a>
       <div className="announcement">
         <span>
-          <MapPin size={13} /> MADE FOR COFFEE MOMENTS IN MOROCCO
+          <Truck size={14} />{" "}
+          {freeFrom
+            ? `LIVRAISON GRATUITE À PARTIR DE ${formatMadShort(freeFrom).toUpperCase()}`
+            : "LIVRAISON PARTOUT AU MAROC"}
         </span>
         <span>
-          English <span className="announcement-separator">/</span> MAD
+          Français <span className="announcement-separator">/</span> DH
         </span>
       </div>
-      <header className="header">
+      <header className={`header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="header-main wrap">
           <Brand />
-          <form role="search" onSubmit={search} className="search-form">
-            <Search size={20} />
-            <input
-              aria-label="Search products"
-              placeholder="Find your next coffee essential…"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <button aria-label="Submit search" type="submit">
-              <ArrowUpRight size={20} />
-            </button>
-          </form>
-          <Link
-            to={user ? "/account" : "/login"}
-            className="account-link"
-            aria-label={user ? "Your account" : "Sign in or register"}
+          {searchForm("search-form")}
+          <div
+            className="header-service"
+            aria-label="Paiement à la livraison partout au Maroc"
           >
-            <UserRound size={23} />
+            <Truck size={22} strokeWidth={1.5} />
             <span>
-              <small>{user ? "Welcome back" : "Your coffee corner"}</small>
-              {user ? user.name.split(" ")[0] : "Sign in / Register"}
+              <small>Livraison partout au Maroc</small>
+              Paiement à la livraison
             </span>
-          </Link>
+          </div>
           <button
             className="menu-toggle icon-button"
             data-menu-toggle
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label="Ouvrir le menu des rayons"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? <X /> : <Menu />}
+            <Menu />
+          </button>
+          <button
+            type="button"
+            className="search-toggle icon-button"
+            aria-label={searchOpen ? "Fermer la recherche" : "Rechercher un produit"}
+            aria-expanded={searchOpen}
+            onClick={() => setSearchOpen(!searchOpen)}
+          >
+            {searchOpen ? <X size={23} /> : <Search size={23} />}
           </button>
           <Link
             to="/cart"
             className="header-cart"
-            aria-label={`Shopping cart, ${cartCount} items`}
+            aria-label={`Panier, ${cartCount} article(s)`}
           >
             <ShoppingBag size={23} />
             <span className="cart-count">{cartCount}</span>
-            <span className="header-cart-label">Cart</span>
+            <span className="header-cart-label">Panier</span>
           </Link>
         </div>
-        <div className={`nav-shell ${menuOpen ? "is-open" : ""}`}>
-          <nav className="main-nav wrap" aria-label="Main navigation">
-            <NavLink
-              to="/shop"
-              end
-              className={() =>
-                location.pathname === "/shop" && !location.search
-                  ? "selected"
-                  : ""
-              }
-              onClick={() => setMenuOpen(false)}
-            >
-              Shop all <ArrowUpRight size={14} />
-            </NavLink>
+        {/* Phones: the search bar opens under the logo line when the magnifying glass is tapped. */}
+        {searchOpen && (
+          <div className="wrap mobile-search">
+            {searchForm("search-form", mobileInput)}
+          </div>
+        )}
+        <div className="nav-shell">
+          <nav className="main-nav wrap" aria-label="Navigation principale">
             {categories.map((category) => (
               <Link
                 key={category.key}
@@ -118,68 +150,20 @@ export function StoreLayout() {
                     : ""
                 }
                 to={`/shop?group=${category.key}`}
-                onClick={() => setMenuOpen(false)}
               >
                 {category.short}
               </Link>
             ))}
-            <span className="nav-note">
-              <Coffee size={15} /> A little more coffee. A little more you.
-            </span>
           </nav>
         </div>
       </header>
+      <CategoryDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <WhatsAppButton />
+      <AddedToCartPanel />
       <main id="main" tabIndex={-1}>
         <Outlet />
       </main>
-      <footer className="footer">
-        <div className="wrap footer-top">
-          <div>
-            <Brand light />
-            <p>
-              Better tools. Favourite flavours.
-              <br />A coffee ritual that feels like you.
-            </p>
-          </div>
-          <div>
-            <h3>Find your next</h3>
-            {categories.slice(0, 3).map((category) => (
-              <Link key={category.key} to={`/shop?group=${category.key}`}>
-                {category.short}
-                <ArrowUpRight size={13} />
-              </Link>
-            ))}
-          </div>
-          <div>
-            <h3>Your coffee corner</h3>
-            <Link to="/account">
-              My account
-              <ArrowUpRight size={13} />
-            </Link>
-            <Link to="/login">
-              Sign in
-              <ArrowUpRight size={13} />
-            </Link>
-            <Link to="/about">
-              About CAFFENEXT
-              <ArrowUpRight size={13} />
-            </Link>
-          </div>
-          <div className="footer-note">
-            <Banknote size={27} />
-            <h3>Pay when it arrives.</h3>
-            <p>
-              Cash on delivery is our selected payment method. Checkout is being
-              prepared.
-            </p>
-          </div>
-        </div>
-        <div className="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} CAFFENEXT</span>
-          <span>Morocco · English · MAD</span>
-          <span>Make every cup yours.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

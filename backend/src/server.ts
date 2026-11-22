@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { User } from './models/user.js';
 import { ensureCatalogIndexes } from './config/catalog-indexes.js';
+import {ensureOrderIndexes} from './config/order-indexes.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { getPort } from './config/env.js';
 import { describeDatabaseError } from './utils/database-error.js';
@@ -10,9 +11,10 @@ try {
   await connectDatabase();
   await User.createIndexes();
   await ensureCatalogIndexes();
+  await ensureOrderIndexes();
   const app = createApp();
   const server = app.listen(port, '127.0.0.1', () => {
-    console.log(`CAFFENEXT API listening at http://127.0.0.1:${port}`);
+    console.log(`MACHINEXT API listening at http://127.0.0.1:${port}`);
   });
   server.on('error', () => {
     console.error('HTTP server failed to start. Check whether PORT is already in use.');

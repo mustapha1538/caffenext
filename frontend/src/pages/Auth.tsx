@@ -1,47 +1,45 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate, useLocation, Navigate } from "react-router-dom";
-import { ArrowUpRight, Eye, EyeOff, LockKeyhole, Coffee } from "lucide-react";
+import { useNavigate, useLocation, Navigate, Link } from "react-router-dom";
+import { Eye, EyeOff, LoaderCircle, Lock } from "lucide-react";
 import { useAuth } from "../context/auth";
-export function Auth({ mode }: { mode: "login" | "register" }) {
-  const registering = mode === "register";
-  const { user, signIn, register } = useAuth();
+import { Brand } from "../components/Brand";
+// Standalone administrator sign-in (no store header or footer).
+// Customers never need an account: they order as guests.
+export function Auth() {
+  const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  if (user)
-    return (
-      <Navigate to={user.role === "admin" ? "/admin" : "/account"} replace />
-    );
+  function destination() {
+    const from = location.state?.from;
+    return typeof from === "string" &&
+      ([
+        "/admin",
+        "/admin/orders",
+        "/admin/products",
+        "/admin/products/new",
+      ].includes(from) ||
+        /^\/admin\/orders\/[a-f\d]{24}$/i.test(from) ||
+        /^\/admin\/products\/[a-f\d]{24}\/edit$/i.test(from))
+      ? from
+      : "/admin";
+  }
+  if (user) return <Navigate to={destination()} replace />;
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     const form = new FormData(event.currentTarget);
     const password = String(form.get("password") ?? "");
     if (new TextEncoder().encode(password).length > 72) {
-      setError("Please use a password of at most 72 UTF-8 bytes.");
-      return;
-    }
-    if (registering && password !== form.get("confirmation")) {
-      setError("Your passwords don’t match. Please try again.");
+      setError("Le mot de passe est trop long (72 octets UTF-8 maximum).");
       return;
     }
     setBusy(true);
     try {
-      const email = String(form.get("email"));
-      const signedIn = registering
-        ? await register(String(form.get("name")), email, password)
-        : await signIn(email, password);
-      const from = location.state?.from;
-      navigate(
-        from === "/account" || from === "/admin"
-          ? from
-          : signedIn.role === "admin"
-            ? "/admin"
-            : "/account",
-        { replace: true },
-      );
+      await signIn(String(form.get("email")), password);
+      navigate(destination(), { replace: true });
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -49,141 +47,68 @@ export function Auth({ mode }: { mode: "login" | "register" }) {
     }
   }
   return (
-    <section className="auth-page wrap">
-      <div className="auth-intro">
-        <span className="eyebrow">YOUR COFFEE CORNER</span>
-        <h1>
-          {registering ? (
-            <>
-              A new ritual
-              <br />
-              starts <em>here.</em>
-            </>
-          ) : (
-            <>
-              Good to have
-              <br />
-              you <em>back.</em>
-            </>
-          )}
-        </h1>
-        <p>
-          {registering
-            ? "Create your CAFFENEXT account and make yourself at home."
-            : "Sign in to your CAFFENEXT account. Your next great cup is just around the corner."}
-        </p>
-        <div className="auth-art" aria-hidden="true">
-          <Coffee size={112} strokeWidth={0.8} />
-          <span>Make every cup yours.</span>
+    <main className="admin-login">
+      <div className="admin-login-glow" aria-hidden="true" />
+      <form
+        onSubmit={submit}
+        className="admin-login-card"
+        aria-label="Connexion administrateur"
+      >
+        <div className="admin-login-brand">
+          <Brand light />
         </div>
-      </div>
-      <div className="auth-form-card">
-        <span className="form-kicker">
-          <LockKeyhole size={15} /> YOUR ACCOUNT, YOUR RITUAL
-        </span>
-        <h2>{registering ? "Create an account" : "Sign in"}</h2>
-        <p>
-          {registering ? "Already part of the club?" : "New around here?"}{" "}
-          <Link to={registering ? "/login" : "/register"}>
-            {registering ? "Sign in" : "Create an account"}{" "}
-            <ArrowUpRight size={13} />
-          </Link>
+        <h1>Administration</h1>
+        <p className="admin-login-subtitle">
+          Connectez-vous pour gérer MACHINEXT
         </p>
-        <form
-          onSubmit={submit}
-          aria-label={registering ? "Create account" : "Sign in"}
-        >
-          {registering && (
-            <label>
-              Full name
-              <input
-                name="name"
-                autoComplete="name"
-                required
-                maxLength={100}
-                placeholder="Your name"
-                disabled={busy}
-              />
-            </label>
-          )}
-          <label>
-            Email address
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={254}
-              placeholder="you@example.com"
-              disabled={busy}
-            />
-          </label>
-          <label>
-            Password
-            <span className="password-field">
-              <input
-                name="password"
-                type={visible ? "text" : "password"}
-                autoComplete={registering ? "new-password" : "current-password"}
-                required
-                minLength={12}
-                aria-describedby="password-hint"
-                disabled={busy}
-              />
-              <button
-                type="button"
-                aria-label={visible ? "Hide password" : "Show password"}
-                onClick={() => setVisible(!visible)}
-              >
-                {visible ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </span>
-          </label>
-          <small id="password-hint" className="input-hint">
-            At least 12 characters. Use your website password.
-          </small>
-          {registering && (
-            <label>
-              Confirm password
-              <input
-                name="confirmation"
-                type={visible ? "text" : "password"}
-                autoComplete="new-password"
-                required
-                minLength={12}
-                disabled={busy}
-              />
-            </label>
-          )}
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button
-            className="button button-brown submit-button"
-            type="submit"
+        <label htmlFor="admin-email">E-mail</label>
+        <input
+          id="admin-email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          maxLength={254}
+          disabled={busy}
+        />
+        <label htmlFor="admin-password">Mot de passe</label>
+        <div className="admin-login-password">
+          <input
+            id="admin-password"
+            name="password"
+            type={visible ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            minLength={12}
             disabled={busy}
+          />
+          <button
+            type="button"
+            onClick={() => setVisible(!visible)}
+            aria-label={
+              visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+            }
           >
-            {busy ? (
-              <>
-                <span className="spinner" /> Please wait…
-              </>
-            ) : (
-              <>
-                {registering ? "Create my account" : "Sign in"}
-                <ArrowUpRight size={18} />
-              </>
-            )}
+            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
-        </form>
-        <div className="form-note">
-          <LockKeyhole size={14} />
-          <span>
-            Your password stays private. We never ask you to share it in chat.
-          </span>
         </div>
-      </div>
-    </section>
+        {error && (
+          <p className="admin-login-error" role="alert">
+            {error}
+          </p>
+        )}
+        <button className="admin-login-submit" type="submit" disabled={busy}>
+          {busy ? (
+            <LoaderCircle size={18} className="admin-login-spin" />
+          ) : (
+            <Lock size={18} />
+          )}
+          Se connecter
+        </button>
+        <Link to="/" className="admin-login-back">
+          ← Retour à la boutique
+        </Link>
+      </form>
+    </main>
   );
 }

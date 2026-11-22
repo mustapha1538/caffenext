@@ -1,4 +1,8 @@
-# CAFFENEXT
+# MACHINEXT
+
+Planned production domain: `https://machinext.ma`. Domain registration, DNS and hosting
+connection are separate from this local rename. Existing database, session, cart and
+checkout identifiers retain their original internal names to preserve stored data.
 
 Coffee equipment commerce platform for Morocco. English, MAD, cash on delivery.
 Development is local. The project includes the first React storefront, database-backed

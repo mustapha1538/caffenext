@@ -1,0 +1,114 @@
+/* "Nos rayons": compact category tiles (intro tile + one tile per category). */
+.rayon-section > .eyebrow {
+  margin-bottom: 18px;
+}
+.rayon-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rayon-intro,
+.rayon-tile {
+  min-height: 150px;
+  border-radius: 18px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.rayon-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px -20px rgba(54, 37, 29, 0.55);
+}
+.rayon-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px;
+  background: #36251d;
+  color: #fff8ec;
+}
+.rayon-intro strong {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.rayon-intro span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #efbd4b;
+}
+.rayon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 10px 16px;
+  background: #fbf6ec;
+  border: 1px solid #eee2cf;
+  text-align: center;
+}
+.rayon-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #36251d;
+}
+.rayon-tile.tone-sand .rayon-icon {
+  background: #ead9bd;
+}
+.rayon-tile.tone-yellow .rayon-icon {
+  background: #f2d38a;
+}
+.rayon-tile.tone-sage .rayon-icon {
+  background: #dfe3d1;
+}
+.rayon-tile.tone-clay .rayon-icon {
+  background: #e3c8b2;
+}
+.rayon-tile.tone-cream .rayon-icon {
+  background: #efe5d2;
+}
+.rayon-tile:hover .rayon-icon svg {
+  transform: rotate(-8deg) scale(1.06);
+}
+.rayon-icon svg {
+  transition: transform 0.25s;
+}
+.rayon-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #6f4a1c;
+}
+
+@media (min-width: 900px) {
+  .rayon-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .rayon-grid.has-intro {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rayon-intro,
+  .rayon-tile {
+    min-height: 190px;
+  }
+  .rayon-intro {
+    padding: 22px;
+  }
+  .rayon-intro strong {
+    font-size: 24px;
+  }
+  .rayon-icon {
+    width: 88px;
+    height: 88px;
+  }
+}

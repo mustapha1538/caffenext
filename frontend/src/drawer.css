@@ -1,0 +1,220 @@
+/* Phone header: menu on the left, logo in the middle, account and cart on the right. */
+@media (max-width: 760px) {
+  .header .header-main {
+    display: grid;
+    /* Same width on both sides, so the logo sits exactly in the middle. */
+    grid-template-columns: 44px 44px 1fr 44px 44px;
+    grid-template-areas:
+      "menu account brand search cart"
+      "search search search search search";
+    align-items: center;
+    gap: 10px 4px;
+    height: auto;
+    padding: 12px 0 12px;
+  }
+  .header .header-main .menu-toggle {
+    grid-area: menu;
+    margin: 0 0 0 -8px;
+    justify-self: start;
+  }
+  .header .header-main > .brand {
+    grid-area: brand;
+    justify-self: center;
+    align-items: center;
+  }
+  .header .header-main > .brand small {
+    display: none;
+  }
+  .header .header-main .account-link {
+    grid-area: account;
+    margin: 0;
+    justify-self: center;
+  }
+  .header .header-main .account-link span {
+    display: none;
+  }
+  .header .header-main .header-cart {
+    grid-area: cart;
+    justify-self: end;
+    margin: 0;
+  }
+  .header .header-main .search-form {
+    grid-area: search;
+    position: static;
+  }
+  .header .nav-shell {
+    display: none;
+  }
+}
+@media (min-width: 761px) {
+  .drawer {
+    display: none;
+  }
+}
+
+/* Sliding menu */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  visibility: hidden;
+  transition: visibility 0s linear 0.3s;
+}
+.drawer.is-open {
+  visibility: visible;
+  transition: none;
+}
+.drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 29, 22, 0.45);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.drawer.is-open .drawer-backdrop {
+  opacity: 1;
+}
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(86vw, 360px);
+  display: flex;
+  flex-direction: column;
+  background: #fffdf8;
+  box-shadow: 12px 0 30px -18px rgba(43, 29, 22, 0.6);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+  overflow: hidden;
+}
+.drawer.is-open .drawer-panel {
+  transform: translateX(0);
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-head .brand small {
+  display: none;
+}
+.drawer-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--brown);
+}
+.drawer-close:hover {
+  background: #f4ecdf;
+}
+
+/* Two panes side by side; the track slides to show the subcategories. */
+.drawer-track {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 100% 100%;
+  min-height: 0;
+  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+.drawer-track.show-sub {
+  transform: translateX(-100%);
+}
+.drawer-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 0 20px;
+}
+.drawer-label {
+  margin: 10px 18px 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a5f1a;
+}
+.drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.drawer-list li {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+}
+.drawer-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 8px 18px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--brown);
+}
+.drawer-link > svg {
+  flex: none;
+  color: #8a5f1a;
+}
+.drawer-link:active,
+.drawer-more:active {
+  background: #f4ecdf;
+}
+.drawer-list li.is-active .drawer-link {
+  background: #f8efdc;
+  box-shadow: inset 4px 0 0 var(--yellow);
+}
+.drawer-more {
+  flex: none;
+  width: 56px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--brown);
+}
+.drawer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px 10px 0;
+  padding: 10px 8px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--brown);
+}
+.drawer-all span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.drawer-cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 18px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5b5047;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .drawer-backdrop,
+  .drawer-panel,
+  .drawer-track {
+    transition: none;
+  }
+}

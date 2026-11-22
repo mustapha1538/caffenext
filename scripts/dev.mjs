@@ -4,7 +4,7 @@ import { join } from 'node:path';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const backend = join(root, 'backend');
 const frontend = join(root, 'frontend');
-console.log('Building the backend before starting CAFFENEXT…');
+console.log('Building the backend before starting MACHINEXT…');
 try { execFileSync(process.execPath, [join(backend, 'node_modules/typescript/bin/tsc'), '-p', join(backend, 'tsconfig.json')], { cwd: backend, stdio: 'inherit' }); }
 catch { console.error('Backend build failed. Check the messages above.'); process.exit(1); }
 const processes = [

@@ -19,7 +19,9 @@ export async function listProducts(query: unknown) {
     { $addFields: { displayPriceCentimes: { $cond: [ { $gt: [{ $size: '$variants' }, 0] },
       { $min: { $map: { input: '$variants', as: 'variant', in: { $ifNull: ['$$variant.discountPriceCentimes', '$$variant.priceCentimes'] } } } }, price ] },
       availableStock: { $cond: [{ $gt: [{ $size: '$variants' }, 0] }, { $sum: '$variants.stockQuantity' }, '$stockQuantity'] } } },
-    { $sort: input.sort === 'newest' ? { createdAt: -1, _id: -1 } : { displayPriceCentimes: input.sort === 'price-asc' ? 1 : -1, _id: 1 } },
+    { $sort: input.sort === 'newest' ? { createdAt: -1, _id: -1 }
+      : input.sort === 'name-asc' ? { name: 1, _id: 1 }
+      : { displayPriceCentimes: input.sort === 'price-asc' ? 1 : -1, _id: 1 } },
     { $facet: {
       items: [{ $skip: (input.page - 1) * input.limit }, { $limit: input.limit }, { $project: {
         _id: 0, id: { $toString: '$_id' }, name: 1, slug: 1, brand: 1, shortDescription: 1,
@@ -30,6 +32,9 @@ export async function listProducts(query: unknown) {
       count: [{ $count: 'total' }],
     } },
   ];
-  const [result] = await Product.aggregate(pipeline);
+  const aggregation = Product.aggregate(pipeline);
+  // A to Z in French order: accents and capitals don't change the order (é sorts with e).
+  if (input.sort === 'name-asc') aggregation.collation({ locale: 'fr', strength: 1 });
+  const [result] = await aggregation;
   return { items: result?.items ?? [], total: result?.count[0]?.total ?? 0, page: input.page, limit: input.limit };
 }

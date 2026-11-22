@@ -1,7 +1,30 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readSavedCart, lineKey } from "./cart-storage.ts";
+import {
+  readSavedCart,
+  lineKey,
+  consumePurchasedLines,
+  readProcessedOrders,
+} from "./cart-storage.ts";
 const id = "1234567890abcdef12345678";
+test("confirmed purchases remove only bought quantities and leave later additions intact", () => {
+  const lines = [
+    { productId: id, variantId: null, quantity: 5 },
+    { productId: "000000000000000000000001", variantId: null, quantity: 1 },
+  ];
+  const next = consumePurchasedLines(lines, [
+    { productId: id, variantId: null, quantity: 2 },
+  ]);
+  assert.equal(next[0]?.quantity, 3);
+  assert.equal(next[1]?.quantity, 1);
+  assert.deepEqual(
+    readProcessedOrders(
+      JSON.stringify({ processedOrders: [id, id, "invalid"] }),
+    ),
+    [id],
+  );
+  assert.deepEqual(readProcessedOrders("bad json"), []);
+});
 test("saved carts retain only valid IDs, options, and integer quantities", () => {
   const result = readSavedCart(
     JSON.stringify({

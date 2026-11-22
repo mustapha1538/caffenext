@@ -1,0 +1,159 @@
+/* The header follows the customer while scrolling (computer and phone). */
+:root {
+  /* Space the sticky header takes, so other sticky blocks (cart summary…) sit below it. */
+  --sticky-offset: 130px;
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  transition: box-shadow 0.2s;
+}
+.header.is-scrolled {
+  box-shadow: 0 10px 24px -20px rgba(54, 37, 29, 0.55);
+}
+
+/* Computer: once scrolled, the top row gets slimmer and the delivery note steps aside. */
+@media (min-width: 761px) {
+  .header .header-main {
+    transition: height 0.2s;
+  }
+  .header.is-scrolled .header-main {
+    height: 72px;
+  }
+  .header.is-scrolled .header-main .brand small,
+  .header.is-scrolled .header-service {
+    display: none;
+  }
+}
+
+/* Phone: only the line with ☰, the logo and the cart stays; the search bar sits just
+   under it (outside the header) and scrolls away with the page. */
+.mobile-search {
+  display: none;
+}
+@media (max-width: 760px) {
+  :root {
+    --sticky-offset: 72px;
+  }
+  .header .header-main {
+    grid-template-areas: "menu account brand search cart";
+    padding: 10px 0;
+  }
+  .header .header-main .search-form {
+    display: none;
+  }
+  .mobile-search {
+    display: block;
+    padding: 2px 0 12px;
+    background: var(--cream);
+  }
+  .mobile-search .search-form {
+    position: static;
+    display: flex;
+    width: 100%;
+    max-width: none;
+    height: 42px;
+    gap: 9px;
+    padding-left: 12px;
+  }
+  .mobile-search .search-form input {
+    font-size: 16px;
+  }
+  .mobile-search .search-form > svg {
+    width: 16px;
+  }
+  .mobile-search .search-form button {
+    height: 40px;
+  }
+}
+
+/* Blocks that already stuck to the top now sit just under the header. */
+.cart-summary,
+.checkout-review {
+  top: calc(var(--sticky-offset) + 16px);
+}
+@media (min-width: 900px) {
+  .co-summary {
+    top: calc(var(--sticky-offset) + 16px);
+  }
+}
+
+/* WhatsApp button, bottom right */
+.whatsapp-button {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #fff;
+  box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.whatsapp-button:hover {
+  transform: scale(1.06);
+  box-shadow: 0 14px 28px -8px rgba(0, 0, 0, 0.4);
+}
+.whatsapp-button:focus-visible {
+  outline: 3px solid #1a7f43;
+  outline-offset: 3px;
+}
+.whatsapp-button svg {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 760px) {
+  .whatsapp-button {
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 56px;
+    height: 56px;
+  }
+}
+@media print {
+  .whatsapp-button {
+    display: none;
+  }
+}
+
+/* Magnifying glass next to the cart: phone only. */
+.search-toggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .header .header-main .search-toggle {
+    grid-area: search;
+    display: grid;
+    place-items: center;
+    /* Pushed right, against the cart. */
+    justify-self: end;
+    width: 40px;
+    height: 44px;
+    margin-right: -22px;
+    border: 0;
+    background: none;
+    color: var(--brown);
+  }
+  .header .mobile-search {
+    padding: 0 0 12px;
+    animation: search-drop 0.18s ease-out;
+  }
+}
+@keyframes search-drop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Search arrow: greyed out and not clickable until something is typed. */
+.search-form button:disabled {
+  color: #b9afa3;
+  cursor: default;
+}
+.search-form input[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}

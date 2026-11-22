@@ -1,30 +1,36 @@
 import { useEffect, useState, type FormEvent, type ChangeEvent } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
-import { ArrowLeft, Plus, Upload, X, Save, ArrowUpRight } from "lucide-react";
-import { AdminGate } from "../components/AdminGate";
+import {
+  ArrowLeft,
+  Check,
+  EyeOff,
+  ImagePlus,
+  Plus,
+  Save,
+  Star,
+  X,
+} from "lucide-react";
 import { api } from "../services/api";
 import type { AdminProduct, AdminCategory, AdminImage } from "../types/admin";
 import { slugify, toCentimes } from "../utils/product-form";
 import { prepareProductPhoto } from "../utils/images";
+import { formatMad } from "../utils/money";
 const kinds = [
-  ["accessory", "Accessory / barista tool"],
-  ["capsule", "Coffee capsules"],
-  ["pod", "Coffee pods"],
-  ["beans", "Coffee beans"],
-  ["ground-coffee", "Ground coffee"],
-  ["machine", "Coffee machine"],
-  ["grinder", "Coffee grinder"],
-  ["cleaning", "Cleaning product"],
-  ["spare-part", "Spare part"],
+  ["accessory", "Accessoire / outil barista"],
+  ["capsule", "Capsules de café"],
+  ["pod", "Dosettes de café"],
+  ["beans", "Café en grains"],
+  ["ground-coffee", "Café moulu"],
+  ["machine", "Machine à café"],
+  ["grinder", "Moulin à café"],
+  ["cleaning", "Produit d’entretien"],
+  ["spare-part", "Pièce détachée"],
 ];
+const skuFrom = (value: string) =>
+  slugify(value).toUpperCase().slice(0, 80) || "";
+
+// Simple product form: photos first, the essentials next, rarely used fields folded away.
 export function AdminProductEditor() {
-  return (
-    <AdminGate>
-      <ProductEditor />
-    </AdminGate>
-  );
-}
-function ProductEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -33,9 +39,7 @@ function ProductEditor() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState(
-    location.state?.saved
-      ? "Product saved. Its current status is shown below."
-      : "",
+    location.state?.saved ? "Produit enregistré." : "",
   );
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -43,8 +47,13 @@ function ProductEditor() {
   const [category, setCategory] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [addingCategory, setAddingCategory] = useState(false);
+  const [creatingCategory, setCreatingCategory] = useState(false);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [sku, setSku] = useState("");
+  const [skuTouched, setSkuTouched] = useState(false);
+  const [price, setPrice] = useState("");
+  const [status, setStatus] = useState<AdminProduct["status"]>("draft");
   useEffect(() => {
     const controller = new AbortController();
     setReady(false);
@@ -66,7 +75,12 @@ function ProductEditor() {
         setImages(current?.images ?? []);
         setName(current?.name ?? "");
         setSlug(current?.slug ?? "");
+        setSku(current?.sku ?? "");
+        setSkuTouched(Boolean(current));
+        setPrice(current ? (current.priceCentimes / 100).toFixed(2) : "");
+        setStatus(current?.status ?? "draft");
         setCategory(current?.category ?? "");
+        setCreatingCategory(!result.categories.length);
         setReady(true);
       })
       .catch((error) => {
@@ -79,11 +93,11 @@ function ProductEditor() {
     event.target.value = "";
     if (!files.length) return;
     if (images.length + files.length > 6) {
-      setError("Use at most 6 images per product.");
+      setError("6 photos maximum par produit.");
       return;
     }
     if (files.some((file) => file.size > 5 * 1024 * 1024)) {
-      setError("Each image must be 5 MB or smaller.");
+      setError("Chaque photo doit faire 5 Mo maximum.");
       return;
     }
     setUploading(true);
@@ -105,12 +119,9 @@ function ProductEditor() {
         ...previous,
         ...result.images.map((image) => ({
           ...image,
-          alt: name || "Product photo",
+          alt: name || "Photo du produit",
         })),
       ]);
-      setMessage(
-        "Images uploaded. Save the product to keep them in its listing.",
-      );
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -136,7 +147,8 @@ function ProductEditor() {
       setCategories((previous) => [...previous, result.category]);
       setCategory(result.category._id);
       setCategoryName("");
-      setMessage("Category created and selected.");
+      setCreatingCategory(false);
+      setMessage("Catégorie créée et sélectionnée.");
     } catch (error) {
       setError((error as Error).message);
     } finally {
@@ -151,18 +163,19 @@ function ProductEditor() {
     try {
       const sale = String(data.get("sale") ?? "").trim();
       const body = {
+        ...(id ? { expectedVersion: product?.__v ?? 0 } : {}),
         name,
         slug,
-        sku: String(data.get("sku")),
+        sku: sku || skuFrom(name),
         description: String(data.get("description")),
         shortDescription: String(data.get("shortDescription")),
         kind: String(data.get("kind")),
         category,
         brand: String(data.get("brand")),
-        priceCentimes: toCentimes(String(data.get("price"))),
+        priceCentimes: toCentimes(price),
         discountPriceCentimes: sale ? toCentimes(sale) : null,
         stockQuantity: product?.variants.length ? 0 : Number(data.get("stock")),
-        status: String(data.get("status")),
+        status,
         images: images.map((image) => ({
           ...image,
           alt: image.alt.trim() || name,
@@ -178,13 +191,16 @@ function ProductEditor() {
         packQuantity: data.get("pack") ? Number(data.get("pack")) : null,
         roast: data.get("roast") || null,
       };
+      if (!category) throw new Error("Choisissez une catégorie.");
       if (body.status === "active" && !images.length)
-        throw new Error("Upload at least one photo before publishing.");
+        throw new Error("Ajoutez au moins une photo avant de publier.");
       if (
         body.discountPriceCentimes !== null &&
         body.discountPriceCentimes >= body.priceCentimes
       )
-        throw new Error("Sale price must be lower than the regular price.");
+        throw new Error(
+          "Le prix promotionnel doit être inférieur au prix normal.",
+        );
       setBusy(true);
       const result = await api<{ product: AdminProduct }>(
         id ? `/admin/products/${id}` : "/admin/products",
@@ -193,8 +209,8 @@ function ProductEditor() {
       setProduct(result.product);
       setMessage(
         result.product.status === "active"
-          ? "Product published. It is now visible in the shop."
-          : "Product saved. Drafts and archived products stay hidden from shoppers.",
+          ? "Produit publié. Il est visible dans la boutique."
+          : "Produit enregistré. Il reste masqué pour les clients.",
       );
       if (!id)
         navigate(`/admin/products/${result.product._id}/edit`, {
@@ -207,51 +223,117 @@ function ProductEditor() {
       setBusy(false);
     }
   }
+  const pricePreview = (() => {
+    try {
+      return price ? formatMad(toCentimes(price)) : "— DH";
+    } catch {
+      return "— DH";
+    }
+  })();
+  const locked = busy || uploading || addingCategory;
   return (
-    <section className="wrap admin-editor-page">
-      <Link to="/admin/products" className="text-link">
-        <ArrowLeft size={16} />
-        All products
-      </Link>
-      <div className="admin-page-heading">
+    <div className="admin-page">
+      <header className="admin-page-top">
         <div>
-          <span className="eyebrow">YOUR CATALOG</span>
-          <h1>{id ? "Edit product." : "Add your next essential."}</h1>
-          <p>
-            Enter prices in MAD. Choose Published to make the product visible to
-            shoppers.
-          </p>
+          <Link to="/admin/products" className="admin-back">
+            <ArrowLeft size={16} />
+            Produits
+          </Link>
+          <h1>{id ? "Modifier le produit" : "Nouveau produit"}</h1>
         </div>
-        <Link to="/shop" target="_blank" rel="noopener" className="text-link">
-          View shop
-          <ArrowUpRight size={16} />
-        </Link>
-      </div>
+      </header>
       {error && (
-        <p role="alert" className="form-error">
+        <p role="alert" className="admin-alert">
           {error}
         </p>
       )}
       {message && (
-        <p role="status" className="form-success">
+        <p role="status" className="admin-success">
+          <Check size={18} />
           {message}
         </p>
       )}
       {!ready && !error && (
-        <div className="catalog-loading" role="status">
-          <span className="spinner" />
-          Loading editor…
+        <div className="admin-loading" role="status">
+          <span className="spinner" /> Chargement…
         </div>
       )}
       {ready && (
-        <form className="product-editor-form" onSubmit={submit}>
-          <fieldset disabled={busy || uploading || addingCategory}>
-            <div className="editor-columns">
-              <div>
-                <section className="editor-panel">
-                  <h2>The essentials</h2>
-                  <label>
-                    Product name
+        <form className="editor" onSubmit={submit}>
+          <fieldset disabled={locked}>
+            <div className="editor-grid">
+              <div className="editor-main">
+                <section className="admin-card">
+                  <h2 className="editor-title">1. Photos</h2>
+                  <div className="photo-grid">
+                    {images.map((image, index) => (
+                      <figure
+                        key={image.url}
+                        className={index === 0 ? "is-cover" : ""}
+                      >
+                        <img src={image.url} alt={image.alt || "Photo"} />
+                        {index === 0 ? (
+                          <span className="photo-badge">
+                            <Star size={13} /> Principale
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="photo-badge photo-make-cover"
+                            onClick={() =>
+                              setImages((previous) => [
+                                previous[index]!,
+                                ...previous.filter(
+                                  (_, position) => position !== index,
+                                ),
+                              ])
+                            }
+                          >
+                            Mettre en principale
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="photo-remove"
+                          aria-label={`Retirer la photo ${index + 1}`}
+                          onClick={() =>
+                            setImages((previous) =>
+                              previous.filter(
+                                (_, position) => position !== index,
+                              ),
+                            )
+                          }
+                        >
+                          <X size={16} />
+                        </button>
+                      </figure>
+                    ))}
+                    {images.length < 6 && (
+                      <label
+                        className={`photo-add ${images.length ? "" : "is-large"}`}
+                      >
+                        <ImagePlus size={30} />
+                        <strong>
+                          {uploading ? "Envoi en cours…" : "Ajouter des photos"}
+                        </strong>
+                        <span>JPG, PNG ou WebP · 6 max · 5 Mo chacune</span>
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/jpeg,image/png,image/webp"
+                          aria-label="Ajouter des photos"
+                          onChange={upload}
+                          disabled={uploading}
+                        />
+                      </label>
+                    )}
+                  </div>
+                </section>
+
+                <section className="admin-card">
+                  <h2 className="editor-title">2. Informations</h2>
+                  <label className="field">
+                    <span>Nom du produit</span>
                     <input
                       required
                       maxLength={200}
@@ -259,13 +341,55 @@ function ProductEditor() {
                       onChange={(event) => {
                         setName(event.target.value);
                         if (!id) setSlug(slugify(event.target.value));
+                        if (!skuTouched) setSku(skuFrom(event.target.value));
                       }}
-                      placeholder="e.g. Stainless steel milk pitcher"
+                      placeholder="ex. Pot à lait en inox 350 ml"
                     />
                   </label>
-                  <div className="form-row">
-                    <label>
-                      Product type
+                  <div className="field-row">
+                    <label className="field">
+                      <span>Catégorie</span>
+                      {creatingCategory ? (
+                        <span className="inline-create">
+                          <input
+                            value={categoryName}
+                            onChange={(event) =>
+                              setCategoryName(event.target.value)
+                            }
+                            maxLength={100}
+                            placeholder="Nom de la nouvelle catégorie"
+                          />
+                          <button
+                            type="button"
+                            className="admin-button"
+                            onClick={() => void addCategory()}
+                            disabled={addingCategory || !categoryName.trim()}
+                          >
+                            {addingCategory ? "…" : "Créer"}
+                          </button>
+                        </span>
+                      ) : (
+                        <select
+                          value={category}
+                          onChange={(event) => {
+                            if (event.target.value === "__new")
+                              setCreatingCategory(true);
+                            else setCategory(event.target.value);
+                          }}
+                        >
+                          <option value="">Choisir…</option>
+                          {categories.map((entry) => (
+                            <option value={entry._id} key={entry._id}>
+                              {entry.name}
+                              {!entry.isActive ? " (inactive)" : ""}
+                            </option>
+                          ))}
+                          <option value="__new">+ Nouvelle catégorie</option>
+                        </select>
+                      )}
+                    </label>
+                    <label className="field">
+                      <span>Type de produit</span>
                       <select
                         name="kind"
                         defaultValue={product?.kind ?? "accessory"}
@@ -277,350 +401,271 @@ function ProductEditor() {
                         ))}
                       </select>
                     </label>
-                    <label>
-                      Brand
+                  </div>
+                  <div className="field-row field-row-3">
+                    <label className="field">
+                      <span>Prix (DH)</span>
                       <input
-                        name="brand"
-                        maxLength={100}
-                        defaultValue={product?.brand ?? ""}
-                        placeholder="Optional"
+                        required
+                        inputMode="decimal"
+                        value={price}
+                        onChange={(event) => setPrice(event.target.value)}
+                        placeholder="149,90"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Prix promo (DH)</span>
+                      <input
+                        name="sale"
+                        inputMode="decimal"
+                        defaultValue={
+                          product?.discountPriceCentimes != null
+                            ? (product.discountPriceCentimes / 100).toFixed(2)
+                            : ""
+                        }
+                        placeholder="Facultatif"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Stock</span>
+                      <input
+                        name="stock"
+                        required
+                        type="number"
+                        min={0}
+                        step={1}
+                        defaultValue={product?.stockQuantity ?? 1}
+                        disabled={Boolean(product?.variants.length)}
                       />
                     </label>
                   </div>
-                  <label>
-                    Short description
+                  {Boolean(product?.variants.length) && (
+                    <p className="field-help">
+                      Ce produit a des variantes : le stock est géré par
+                      variante.
+                    </p>
+                  )}
+                </section>
+
+                <section className="admin-card">
+                  <h2 className="editor-title">3. Description</h2>
+                  <label className="field">
+                    <span>Résumé (affiché sur la carte produit)</span>
                     <textarea
                       name="shortDescription"
                       rows={2}
                       maxLength={500}
                       defaultValue={product?.shortDescription ?? ""}
-                      placeholder="One or two lines for the product card."
+                      placeholder="Une phrase courte."
                     />
                   </label>
-                  <label>
-                    Full description
+                  <label className="field">
+                    <span>Description complète</span>
                     <textarea
                       name="description"
                       required
                       rows={5}
                       maxLength={20000}
                       defaultValue={product?.description ?? ""}
-                      placeholder="Describe the product, its materials and how to use it."
+                      placeholder="Matériaux, dimensions, utilisation…"
                     />
                   </label>
-                  <div className="form-row">
-                    <label>
-                      SKU / product code
+                </section>
+
+                <details className="admin-card editor-more">
+                  <summary>Plus d’options (marque, référence, détails)</summary>
+                  <div className="field-row">
+                    <label className="field">
+                      <span>Marque</span>
                       <input
-                        name="sku"
+                        name="brand"
+                        maxLength={100}
+                        defaultValue={product?.brand ?? ""}
+                        placeholder="Facultatif"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Référence (SKU)</span>
+                      <input
                         required
                         pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,79}"
                         maxLength={80}
-                        defaultValue={product?.sku ?? ""}
-                        placeholder="e.g. PITCHER-350"
+                        value={sku}
+                        onChange={(event) => {
+                          setSku(event.target.value);
+                          setSkuTouched(true);
+                        }}
                       />
-                      <small>Use a unique code for this product.</small>
-                    </label>
-                    <label>
-                      URL slug
-                      <input
-                        required
-                        value={slug}
-                        onChange={(event) => setSlug(event.target.value)}
-                        pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                        maxLength={160}
-                      />
-                      <small>Generated from the name; must be unique.</small>
                     </label>
                   </div>
-                </section>
-                <section className="editor-panel">
-                  <h2>Product photos</h2>
-                  <p className="editor-help">
-                    Upload up to 6 JPG, PNG or WebP images, each under 5 MB. The
-                    first photo appears in the shop.
-                  </p>
-                  <label className="image-upload-zone">
-                    <Upload size={27} />
-                    <strong>
-                      {uploading
-                        ? "Uploading…"
-                        : "Choose photos from your computer"}
-                    </strong>
-                    <span>Clear photos on a simple background work best.</span>
+                  <label className="field">
+                    <span>Adresse de la page</span>
                     <input
-                      type="file"
-                      multiple
-                      accept="image/jpeg,image/png,image/webp"
-                      aria-label="Upload product photos"
-                      onChange={upload}
-                      disabled={uploading || images.length >= 6}
+                      required
+                      value={slug}
+                      onChange={(event) => setSlug(event.target.value)}
+                      pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                      maxLength={160}
                     />
                   </label>
-                  <div className="image-editor-grid">
-                    {images.map((image, index) => (
-                      <div className="image-editor-card" key={image.url}>
-                        <img
-                          src={image.url}
-                          alt={image.alt || "Uploaded product photo"}
-                        />
-                        <span className="image-order">
-                          {index === 0 ? "Cover photo" : `Photo ${index + 1}`}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Remove photo ${index + 1}`}
-                          className="image-remove"
-                          onClick={() =>
-                            setImages((previous) =>
-                              previous.filter(
-                                (_, position) => position !== index,
-                              ),
-                            )
-                          }
-                        >
-                          <X size={17} />
-                        </button>
-                        <label>
-                          Image description
-                          <input
-                            maxLength={250}
-                            value={image.alt}
-                            onChange={(event) =>
-                              setImages((previous) =>
-                                previous.map((entry, position) =>
-                                  position === index
-                                    ? { ...entry, alt: event.target.value }
-                                    : entry,
-                                ),
-                              )
-                            }
-                          />
-                        </label>
-                        {index > 0 && (
-                          <button
-                            type="button"
-                            className="text-link"
-                            onClick={() =>
-                              setImages((previous) => [
-                                previous[index],
-                                ...previous.filter(
-                                  (_, position) => position !== index,
-                                ),
-                              ])
-                            }
-                          >
-                            Make cover photo
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                  <small className="editor-help">
-                    Images are stored locally on this computer. Removing one
-                    here removes it from this listing when you save; it does not
-                    delete the original file.
-                  </small>
-                </section>
-                <section className="editor-panel">
-                  <h2>Compatibility & coffee details</h2>
-                  <label>
-                    Compatible systems / machines
+                  <label className="field">
+                    <span>Compatibilité (séparée par des virgules)</span>
                     <input
                       name="compatibility"
                       defaultValue={product?.compatibility.join(", ") ?? ""}
-                      placeholder="e.g. Nespresso Original, 58 mm portafilters"
+                      placeholder="ex. Nespresso Original"
                     />
-                    <small>
-                      Separate entries with commas. Only claim compatibility you
-                      have verified.
-                    </small>
                   </label>
-                  <div className="form-row">
-                    <label>
-                      Weight (grams)
+                  <div className="field-row field-row-3">
+                    <label className="field">
+                      <span>Poids (g)</span>
                       <input
                         name="weight"
                         type="number"
                         min={1}
                         step={1}
                         defaultValue={product?.weightGrams ?? ""}
-                        placeholder="Optional"
                       />
                     </label>
-                    <label>
-                      Items per pack
+                    <label className="field">
+                      <span>Unités par paquet</span>
                       <input
                         name="pack"
                         type="number"
                         min={1}
                         step={1}
                         defaultValue={product?.packQuantity ?? ""}
-                        placeholder="Optional"
                       />
                     </label>
+                    <label className="field">
+                      <span>Torréfaction</span>
+                      <select name="roast" defaultValue={product?.roast ?? ""}>
+                        <option value="">—</option>
+                        <option value="light">Légère</option>
+                        <option value="medium">Moyenne</option>
+                        <option value="medium-dark">Moyenne-forte</option>
+                        <option value="dark">Forte</option>
+                      </select>
+                    </label>
                   </div>
-                  <label>
-                    Roast
-                    <select name="roast" defaultValue={product?.roast ?? ""}>
-                      <option value="">Not applicable</option>
-                      <option value="light">Light</option>
-                      <option value="medium">Medium</option>
-                      <option value="medium-dark">Medium dark</option>
-                      <option value="dark">Dark</option>
-                    </select>
-                  </label>
-                </section>
+                  <div className="editor-flags">
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="featured"
+                        defaultChecked={product?.isFeatured ?? false}
+                      />
+                      Mis en avant
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="bestseller"
+                        defaultChecked={product?.isBestSeller ?? false}
+                      />
+                      Meilleure vente
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="new"
+                        defaultChecked={product?.isNewArrival ?? true}
+                      />
+                      Nouveauté
+                    </label>
+                  </div>
+                </details>
               </div>
-              <aside>
-                <section className="editor-panel">
-                  <h2>Price & stock</h2>
-                  <label>
-                    Regular price (MAD)
-                    <input
-                      name="price"
-                      required
-                      inputMode="decimal"
-                      defaultValue={
-                        product ? (product.priceCentimes / 100).toFixed(2) : ""
-                      }
-                      placeholder="149.90"
-                    />
-                  </label>
-                  <label>
-                    Sale price (MAD)
-                    <input
-                      name="sale"
-                      inputMode="decimal"
-                      defaultValue={
-                        product?.discountPriceCentimes != null
-                          ? (product.discountPriceCentimes / 100).toFixed(2)
-                          : ""
-                      }
-                      placeholder="Optional"
-                    />
-                    <small>Must be lower than the regular price.</small>
-                  </label>
-                  <label>
-                    Stock quantity
-                    <input
-                      name="stock"
-                      required
-                      type="number"
-                      min={0}
-                      step={1}
-                      defaultValue={product?.stockQuantity ?? 0}
-                      disabled={Boolean(product?.variants.length)}
-                    />
-                  </label>
-                  {Boolean(product?.variants.length) && (
-                    <p className="editor-help">
-                      This product uses variants. Existing variants are
-                      preserved; variant editing will be added separately.
-                    </p>
+
+              <aside className="editor-side">
+                <section className="admin-card editor-publish">
+                  <h2 className="editor-title">Visibilité</h2>
+                  <div className="status-choice">
+                    <label className={status === "active" ? "is-on" : ""}>
+                      <input
+                        type="radio"
+                        name="status-choice"
+                        checked={status === "active"}
+                        onChange={() => setStatus("active")}
+                      />
+                      <Check size={18} />
+                      <span>
+                        <strong>Publié</strong>
+                        <small>Visible dans la boutique</small>
+                      </span>
+                    </label>
+                    <label className={status === "draft" ? "is-on" : ""}>
+                      <input
+                        type="radio"
+                        name="status-choice"
+                        checked={status === "draft"}
+                        onChange={() => setStatus("draft")}
+                      />
+                      <EyeOff size={18} />
+                      <span>
+                        <strong>Brouillon</strong>
+                        <small>Masqué, à terminer plus tard</small>
+                      </span>
+                    </label>
+                    {id && (
+                      <label className={status === "archived" ? "is-on" : ""}>
+                        <input
+                          type="radio"
+                          name="status-choice"
+                          checked={status === "archived"}
+                          onChange={() => setStatus("archived")}
+                        />
+                        <X size={18} />
+                        <span>
+                          <strong>Archivé</strong>
+                          <small>Retiré de la boutique</small>
+                        </span>
+                      </label>
+                    )}
+                  </div>
+                  <div className="editor-preview">
+                    {images[0] ? (
+                      <img src={images[0].url} alt="" />
+                    ) : (
+                      <span className="editor-preview-empty">
+                        <ImagePlus size={22} />
+                      </span>
+                    )}
+                    <div>
+                      <strong>{name || "Nom du produit"}</strong>
+                      <span>{pricePreview}</span>
+                    </div>
+                  </div>
+                  <button type="submit" className="admin-button editor-save">
+                    <Save size={18} />
+                    {busy
+                      ? "Enregistrement…"
+                      : uploading
+                        ? "Envoi des photos…"
+                        : status === "active"
+                          ? "Enregistrer et publier"
+                          : "Enregistrer"}
+                  </button>
+                  {id && product?.status === "active" && (
+                    <a
+                      href={`/products/${product.slug}`}
+                      target="_blank"
+                      rel="noopener"
+                      className="admin-link editor-view"
+                    >
+                      Voir dans la boutique
+                    </a>
                   )}
                 </section>
-                <section className="editor-panel">
-                  <h2>Category</h2>
-                  <label>
-                    Choose a category
-                    <select
-                      required
-                      value={category}
-                      onChange={(event) => setCategory(event.target.value)}
-                    >
-                      <option value="">Select category</option>
-                      {categories.map((category) => (
-                        <option value={category._id} key={category._id}>
-                          {category.name}
-                          {!category.isActive ? " (inactive)" : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="inline-category">
-                    <label>
-                      Or create a category
-                      <input
-                        value={categoryName}
-                        onChange={(event) =>
-                          setCategoryName(event.target.value)
-                        }
-                        maxLength={100}
-                        placeholder="e.g. Barista tools"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={addCategory}
-                      className="button button-outline"
-                      disabled={addingCategory || !categoryName.trim()}
-                    >
-                      <Plus size={15} />
-                      {addingCategory ? "Creating…" : "Create category"}
-                    </button>
-                  </div>
-                </section>
-                <section className="editor-panel">
-                  <h2>Visibility</h2>
-                  <label>
-                    Product status
-                    <select
-                      name="status"
-                      defaultValue={product?.status ?? "draft"}
-                    >
-                      <option value="draft">Draft — hidden</option>
-                      <option value="active">
-                        Published — visible in shop
-                      </option>
-                      <option value="archived">Archived — hidden</option>
-                    </select>
-                  </label>
-                  <p className="editor-help">
-                    Published products need an image and an active category.
-                  </p>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      name="featured"
-                      defaultChecked={product?.isFeatured ?? false}
-                    />
-                    Featured
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      name="bestseller"
-                      defaultChecked={product?.isBestSeller ?? false}
-                    />
-                    Best seller
-                  </label>
-                  <label className="checkbox-label">
-                    <input
-                      type="checkbox"
-                      name="new"
-                      defaultChecked={product?.isNewArrival ?? true}
-                    />
-                    New arrival
-                  </label>
-                  <button
-                    type="submit"
-                    className="button button-brown editor-save"
-                    disabled={busy || uploading || addingCategory}
-                  >
-                    <Save size={17} />
-                    {busy
-                      ? "Saving…"
-                      : uploading
-                        ? "Uploading photos…"
-                        : "Save product"}
-                  </button>
-                </section>
+                <p className="field-help">
+                  <Plus size={14} /> Un produit publié doit avoir une photo et
+                  une catégorie.
+                </p>
               </aside>
             </div>
           </fieldset>
         </form>
       )}
-    </section>
+    </div>
   );
 }

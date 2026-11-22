@@ -38,3 +38,37 @@ export function readSavedCart(raw: string | null): CartLine[] {
     return [];
   }
 }
+export function readProcessedOrders(raw: string | null): string[] {
+  try {
+    const values = JSON.parse(raw ?? "null")?.processedOrders;
+    return Array.isArray(values)
+      ? [
+          ...new Set(
+            values.filter(
+              (value: unknown): value is string =>
+                typeof value === "string" && /^[a-f\d]{24}$/i.test(value),
+            ),
+          ),
+        ].slice(-20)
+      : [];
+  } catch {
+    return [];
+  }
+}
+export function consumePurchasedLines(
+  lines: CartLine[],
+  purchased: CartLine[],
+): CartLine[] {
+  const quantities = new Map(
+    purchased.map((line) => [lineKey(line), line.quantity]),
+  );
+  return lines
+    .map((line) => ({
+      ...line,
+      quantity: Math.max(
+        0,
+        line.quantity - (quantities.get(lineKey(line)) ?? 0),
+      ),
+    }))
+    .filter((line) => line.quantity > 0);
+}

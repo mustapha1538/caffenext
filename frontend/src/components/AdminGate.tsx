@@ -24,13 +24,13 @@ export function AdminGate({ children }: { children: ReactNode }) {
       >
         <h1>
           {state === "error"
-            ? "Administrator access required."
-            : "Checking your access…"}
+            ? "Accès réservé aux administrateurs."
+            : "Vérification de votre accès…"}
         </h1>
         <p>{error}</p>
         {state === "error" && (
-          <Link to="/account" className="button button-brown">
-            Your account
+          <Link to="/login" className="button button-brown">
+            Connexion administrateur
           </Link>
         )}
       </section>
