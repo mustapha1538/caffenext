@@ -1,11 +1,12 @@
-import { WHATSAPP_MESSAGE, WHATSAPP_NUMBER } from "../data/contact";
+import { useStoreContact } from "./StoreSections";
 
 // Round WhatsApp button fixed at the bottom right of every shop page.
-// It stays hidden until a number is set in src/data/contact.ts.
+// The number comes from the store settings (admin Settings page); empty hides the button.
 export function WhatsAppButton() {
-  const digits = WHATSAPP_NUMBER.replace(/\D/g, "");
+  const { whatsappNumber, whatsappMessage } = useStoreContact();
+  const digits = whatsappNumber.replace(/\D/g, "");
   if (!digits) return null;
-  const href = `https://wa.me/${digits}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+  const href = `https://wa.me/${digits}?text=${encodeURIComponent(whatsappMessage)}`;
   return (
     <a
       className="whatsapp-button"

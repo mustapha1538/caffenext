@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
 import {
   ExternalLink,
   LayoutDashboard,
@@ -9,6 +9,9 @@ import {
   Images,
   BadgePercent,
   ShoppingBag,
+  Settings,
+  Menu,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/auth";
 import { AdminGate } from "../components/AdminGate";
@@ -22,12 +25,33 @@ const links = [
   { to: "/admin/customers", label: "Clients", icon: Users, end: false },
   { to: "/admin/promo", label: "Promo", icon: BadgePercent, end: false },
   { to: "/admin/banners", label: "Bannières", icon: Images, end: false },
+  { to: "/admin/settings", label: "Paramètres", icon: Settings, end: false },
 ];
 
 export function AdminLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [busy, setBusy] = useState(false);
+  // On phones the sidebar becomes a slide-in drawer, opened from the top bar.
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Close the drawer when moving to another page.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+  // While the drawer is open: lock background scroll and close on Escape.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
   async function signOut() {
     setBusy(true);
     try {
@@ -38,17 +62,49 @@ export function AdminLayout() {
     }
   }
   return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
+    <div className={`admin-shell ${menuOpen ? "is-menu-open" : ""}`}>
+      <div className="admin-topbar">
+        <button
+          type="button"
+          className="admin-burger"
+          aria-label="Ouvrir le menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu size={24} />
+        </button>
         <NavLink
           to="/admin"
-          className="admin-logo"
+          className="admin-topbar-logo"
           aria-label="Tableau de bord"
         >
           machi<span>next</span>
           <i>.</i>
-          <small>Administration</small>
         </NavLink>
+      </div>
+      <button
+        type="button"
+        className="admin-overlay"
+        aria-label="Fermer le menu"
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar-head">
+          <NavLink to="/admin" className="admin-logo" aria-label="Tableau de bord">
+            machi<span>next</span>
+            <i>.</i>
+            <small>Administration</small>
+          </NavLink>
+          <button
+            type="button"
+            className="admin-drawer-close"
+            aria-label="Fermer le menu"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X size={22} />
+          </button>
+        </div>
         <nav aria-label="Administration">
           {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.end}>

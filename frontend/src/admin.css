@@ -28,6 +28,18 @@
   background: var(--a-brown);
   color: #e9dcc8;
 }
+.admin-sidebar-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+/* The mobile top bar, overlay and drawer close button appear only on phones. */
+.admin-topbar,
+.admin-overlay,
+.admin-drawer-close {
+  display: none;
+}
 .admin-logo {
   display: block;
   padding: 0 10px;
@@ -1012,35 +1024,94 @@
   .admin-shell {
     grid-template-columns: 1fr;
   }
+  /* Top bar with the hamburger, fixed above the page content. */
+  .admin-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 10px 14px;
+    background: var(--a-brown);
+    color: #fff8ec;
+  }
+  .admin-burger {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    color: #fff8ec;
+  }
+  .admin-burger:hover {
+    background: var(--a-brown-2);
+  }
+  .admin-topbar-logo {
+    font-family: Arial, sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #fff8ec;
+  }
+  .admin-topbar-logo span {
+    font-weight: 400;
+  }
+  .admin-topbar-logo i {
+    font-style: normal;
+    color: var(--a-yellow);
+  }
+  /* Sidebar slides in from the left as a drawer. */
   .admin-sidebar {
-    position: static;
-    height: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    width: 84%;
+    max-width: 300px;
+    height: 100vh;
+    height: 100dvh;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+    overflow-y: auto;
   }
-  .admin-sidebar nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-    order: 3;
-    width: 100%;
+  .admin-shell.is-menu-open .admin-sidebar {
+    transform: translateX(0);
   }
-  .admin-sidebar nav a {
-    padding: 9px 12px;
-    font-size: 14.5px;
-  }
-  .admin-sidebar-footer {
-    margin: 0 0 0 auto;
-    flex-direction: row;
-    align-items: center;
+  .admin-overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
     border: 0;
     padding: 0;
+    background: rgba(20, 12, 8, 0.5);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease;
   }
-  .admin-sidebar-footer a span,
-  .admin-user-name {
-    display: none;
+  .admin-shell.is-menu-open .admin-overlay {
+    opacity: 1;
+    visibility: visible;
+  }
+  .admin-drawer-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #cbb9a2;
+    flex-shrink: 0;
+  }
+  .admin-drawer-close:hover {
+    background: var(--a-brown-2);
+    color: #fff8ec;
   }
   .editor-grid {
     grid-template-columns: 1fr;
