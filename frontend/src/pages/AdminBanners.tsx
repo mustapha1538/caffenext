@@ -295,13 +295,13 @@ export function AdminBanners() {
                 {busy ? "Envoi en cours…" : "Ajouter une bannière"}
               </strong>
               <span>
-                Image large, idéalement 1920 × 840 pixels (JPG, PNG ou WebP, 5
-                Mo max).
+                Image large, idéalement 1920 × 840 pixels (JPG, PNG, WebP ou
+                AVIF, 5 Mo max).
               </span>
               <input
                 type="file"
                 multiple
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,image/avif"
                 onChange={upload}
                 disabled={busy}
                 aria-label="Ajouter une bannière"

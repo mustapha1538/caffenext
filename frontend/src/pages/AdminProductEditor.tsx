@@ -316,11 +316,11 @@ export function AdminProductEditor() {
                         <strong>
                           {uploading ? "Envoi en cours…" : "Ajouter des photos"}
                         </strong>
-                        <span>JPG, PNG ou WebP · 6 max · 5 Mo chacune</span>
+                        <span>JPG, PNG, WebP ou AVIF · 6 max · 5 Mo chacune</span>
                         <input
                           type="file"
                           multiple
-                          accept="image/jpeg,image/png,image/webp"
+                          accept="image/jpeg,image/png,image/webp,image/avif"
                           aria-label="Ajouter des photos"
                           onChange={upload}
                           disabled={uploading}

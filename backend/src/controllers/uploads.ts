@@ -8,7 +8,7 @@ import { HttpError } from '../utils/http-error.js';
 
 export async function uploadImages(req: Request, res: Response) {
   const files = req.files as Express.Multer.File[] | undefined;
-  if (!files?.length) throw new HttpError(400,'Choisissez au moins une photo JPG, PNG ou WebP.');
+  if (!files?.length) throw new HttpError(400,'Choisissez au moins une photo JPG, PNG, WebP ou AVIF.');
   // Banners are wide images shown full-width, so they keep more detail than product photos.
   const maxEdge = req.query.purpose === 'banner' ? 2400 : 1600;
   const prepared: { name: string; buffer: Buffer }[] = [];
@@ -16,10 +16,10 @@ export async function uploadImages(req: Request, res: Response) {
     try {
       const image = sharp(file.buffer, { limitInputPixels: 20_000_000, failOn:'warning' });
       const metadata = await image.metadata();
-      if (!['jpeg','png','webp'].includes(metadata.format ?? '') || (metadata.pages ?? 1) > 1) throw new Error('Unsupported image');
+      if (!['jpeg','png','webp','avif','heif'].includes(metadata.format ?? '') || (metadata.pages ?? 1) > 1) throw new Error('Unsupported image');
       const buffer = await image.rotate().resize({ width:maxEdge,height:maxEdge,fit:'inside',withoutEnlargement:true }).webp({quality:85}).toBuffer();
       prepared.push({name:`${randomUUID()}.webp`,buffer});
-    } catch { throw new HttpError(400,'Une photo n’a pas pu être lue. Utilisez une photo JPG, PNG ou WebP fixe, de moins de 5 Mo et 20 mégapixels.'); }
+    } catch { throw new HttpError(400,'Une photo n’a pas pu être lue. Utilisez une photo JPG, PNG, WebP ou AVIF fixe, de moins de 5 Mo et 20 mégapixels.'); }
   }
   await mkdir(imageDirectory(), {recursive:true});
   const created: string[] = [];
