@@ -4,8 +4,10 @@ export async function prepareProductPhoto(
   file: File,
   maxEdge = 1600,
 ): Promise<Blob> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw new Error("Choisissez des photos JPG, PNG ou WebP.");
+  if (
+    !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type)
+  ) {
+    throw new Error("Choisissez des photos JPG, PNG, WebP ou AVIF.");
   }
   const image = await createImageBitmap(file);
   try {
