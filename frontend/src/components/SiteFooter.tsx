@@ -2,12 +2,8 @@ import { Link } from "react-router-dom";
 import { ChevronRight, MapPin } from "lucide-react";
 import { Brand } from "./Brand";
 import { categories } from "../data/categories";
-import {
-  INSTAGRAM_URL,
-  TIKTOK_URL,
-  WHATSAPP_MESSAGE,
-  WHATSAPP_NUMBER,
-} from "../data/contact";
+import { INSTAGRAM_URL, TIKTOK_URL } from "../data/contact";
+import { useStoreContact } from "./StoreSections";
 import "../footer.css";
 
 function InstagramIcon() {
@@ -41,7 +37,8 @@ function Social({ name, url, icon }: { name: string; url: string; icon: React.Re
 }
 
 export function SiteFooter() {
-  const whatsapp = WHATSAPP_NUMBER.replace(/\D/g, "");
+  const { whatsappNumber, whatsappMessage } = useStoreContact();
+  const whatsapp = whatsappNumber.replace(/\D/g, "");
   return (
     <footer className="site-footer">
       <div className="wrap sf-main">
@@ -81,7 +78,7 @@ export function SiteFooter() {
           </Link>
           {whatsapp && (
             <a
-              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`}
+              href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(whatsappMessage)}`}
               target="_blank"
               rel="noopener noreferrer"
             >

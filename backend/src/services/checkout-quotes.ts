@@ -14,7 +14,7 @@ export function commercialSnapshot(quote:CartQuote,shippingFeeCentimes:number){
 }
 export async function checkoutConfiguration(session:ClientSession|null=null){
  const settings=await StoreSettings.findById('store').session(session);
- return {enabled:settings?.checkoutEnabled??false,shippingFeeCentimes:settings?.shippingFeeCentimes??null,freeShippingFromCentimes:settings?.freeShippingFromCentimes??50000,country:'MA' as const,currency:'MAD' as const,paymentMethod:'cod' as const};
+ return {enabled:settings?.checkoutEnabled??false,shippingFeeCentimes:settings?.shippingFeeCentimes??null,freeShippingFromCentimes:settings?.freeShippingFromCentimes??50000,country:'MA' as const,currency:'MAD' as const,paymentMethod:'cod' as const,whatsappNumber:settings?.whatsappNumber??'212680801027',whatsappMessage:settings?.whatsappMessage??'Bonjour, j’ai une question sur un produit MACHINEXT.'};
 }
 // Delivery is free once the items subtotal reaches the store threshold.
 export function deliveryFeeFor(subtotalCentimes:number,config:{shippingFeeCentimes:number|null,freeShippingFromCentimes:number}){

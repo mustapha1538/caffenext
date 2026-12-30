@@ -11,25 +11,35 @@ import {
 import { api } from "../services/api";
 import { categories } from "../data/categories";
 import { formatMad, formatMadShort } from "../utils/money";
+import {
+  WHATSAPP_MESSAGE as DEFAULT_WHATSAPP_MESSAGE,
+  WHATSAPP_NUMBER as DEFAULT_WHATSAPP_NUMBER,
+} from "../data/contact";
 
 // Shared storefront content. Only real store facts: cash on delivery, Morocco,
 // guest checkout, live stock checks, and the delivery fee from store settings.
-interface DeliveryConfig {
+interface StoreConfig {
   shippingFeeCentimes: number | null;
   freeShippingFromCentimes: number | null;
+  // Contact details, editable from the admin Settings page (fall back to data/contact.ts).
+  whatsappNumber?: string;
+  whatsappMessage?: string;
 }
-let configRequest: Promise<DeliveryConfig> | null = null;
-// Delivery fee and free-delivery threshold, read once from the store settings.
+const DEFAULT_CONFIG: StoreConfig = {
+  shippingFeeCentimes: null,
+  freeShippingFromCentimes: null,
+  whatsappNumber: DEFAULT_WHATSAPP_NUMBER,
+  whatsappMessage: DEFAULT_WHATSAPP_MESSAGE,
+};
+let configRequest: Promise<StoreConfig> | null = null;
+// Store settings (delivery fee, free-delivery threshold, contact), read once.
 export function useDeliveryConfig() {
-  const [config, setConfig] = useState<DeliveryConfig>({
-    shippingFeeCentimes: null,
-    freeShippingFromCentimes: null,
-  });
+  const [config, setConfig] = useState<StoreConfig>(DEFAULT_CONFIG);
   useEffect(() => {
     let active = true;
-    configRequest ??= api<DeliveryConfig>("/checkout/config").catch(() => {
+    configRequest ??= api<StoreConfig>("/checkout/config").catch(() => {
       configRequest = null;
-      return { shippingFeeCentimes: null, freeShippingFromCentimes: null };
+      return DEFAULT_CONFIG;
     });
     void configRequest.then((value) => {
       if (active) setConfig(value);
@@ -39,6 +49,14 @@ export function useDeliveryConfig() {
     };
   }, []);
   return config;
+}
+// WhatsApp contact number and pre-filled message, from the store settings.
+export function useStoreContact() {
+  const config = useDeliveryConfig();
+  return {
+    whatsappNumber: config.whatsappNumber ?? DEFAULT_WHATSAPP_NUMBER,
+    whatsappMessage: config.whatsappMessage ?? DEFAULT_WHATSAPP_MESSAGE,
+  };
 }
 export function useDeliveryFee() {
   return useDeliveryConfig().shippingFeeCentimes;

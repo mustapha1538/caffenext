@@ -9,6 +9,7 @@ import { getAdminProduct, saveAdminProduct, createCategory } from '../services/a
 import { uploadImages } from '../controllers/uploads.js';
 import { getBanners, saveBanners } from '../services/banners.js';
 import { adminPromo, savePromo } from '../services/promo.js';
+import { getContact, saveContact } from '../services/store-contact.js';
 
 export const adminProductsRouter = Router();
 adminProductsRouter.use(requireAuth, requireAdmin);
@@ -20,6 +21,8 @@ adminProductsRouter.get('/promo',async (_req,res) => { res.json(await adminPromo
 adminProductsRouter.put('/promo',async (req,res) => { res.json(await savePromo(req.body)); });
 adminProductsRouter.get('/banners',async (_req,res) => { res.json({banners:await getBanners()}); });
 adminProductsRouter.put('/banners',async (req,res) => { res.json({banners:await saveBanners(req.body)}); });
+adminProductsRouter.get('/contact',async (_req,res) => { res.json(await getContact()); });
+adminProductsRouter.put('/contact',async (req,res) => { res.json(await saveContact(req.body)); });
 adminProductsRouter.get('/categories',async (_req,res) => { res.json({categories:await Category.find().sort({sortOrder:1,name:1})}); });
 adminProductsRouter.post('/categories',async (req,res) => { res.status(201).json({category:await createCategory(req.body)}); });
 adminProductsRouter.get('/products',async (req,res) => {

@@ -20,6 +20,7 @@ import { AdminDashboard } from "./pages/AdminDashboard";
 import { AdminCustomers } from "./pages/AdminCustomers";
 import { AdminBanners } from "./pages/AdminBanners";
 import { AdminPromo } from "./pages/AdminPromo";
+import { AdminSettings } from "./pages/AdminSettings";
 export function App() {
   const location = useLocation();
   useScrollMemory();
@@ -36,6 +37,7 @@ export function App() {
       "/admin/customers": "Clients",
       "/admin/banners": "Bannières",
       "/admin/promo": "Promo",
+      "/admin/settings": "Paramètres",
     };
     const title = location.pathname.startsWith("/admin/products")
       ? "Gérer les produits"
@@ -60,6 +62,7 @@ export function App() {
           <Route path="admin/customers" element={<AdminCustomers />} />
           <Route path="admin/banners" element={<AdminBanners />} />
           <Route path="admin/promo" element={<AdminPromo />} />
+          <Route path="admin/settings" element={<AdminSettings />} />
           <Route path="admin/products" element={<AdminProducts />} />
           <Route
             path="admin/products/new"
